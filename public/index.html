@@ -151,14 +151,8 @@
       }
 
       .brand-mark {
-        display: grid;
         width: 2.25rem;
         height: 2.25rem;
-        place-items: center;
-        border-radius: 50% 50% 50% 0.35rem;
-        background: var(--color-accent);
-        color: white;
-        font-size: 0.9rem;
       }
 
       .badge {
@@ -536,7 +530,43 @@
           href="#kezdolap"
           aria-label="Lumen Civil Portál - vissza az oldal tetejére"
         >
-          <span class="brand-mark" aria-hidden="true"></span>
+          <svg
+            class="brand-mark"
+            width="36"
+            height="36"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 600 600"
+            role="img"
+            aria-hidden="true"
+          >
+            <path
+              fill="#176b4d"
+              fill-opacity="1"
+              fill-rule="evenodd"
+              d="
+                M 300 52
+                H 300
+                C 436.97 52 548 163.03 548 300
+                V 300
+                C 548 436.97 436.97 548 300 548
+                H 151.2
+                C 96.41 548 52 503.59 52 448.8
+                V 300
+                C 52 163.03 163.03 52 300 52
+                Z
+
+                M 300 124
+                C 202.80 124 124 202.80 124 300
+                V 448.8
+                C 124 463.82 136.18 476 151.2 476
+                H 300
+                C 397.20 476 476 397.20 476 300
+                C 476 202.80 397.20 124 300 124
+                Z
+              "
+            />
+          </svg>
+
           <span>Civil Portál</span>
         </a>
 
@@ -576,7 +606,7 @@
           </div>
 
           <aside class="status-card" aria-label="A projekt jelenlegi állapota">
-            <span class="badge">pilot előkészítés alatt</span>
+            <span class="badge">előkészítés alatt</span>
             <dl>
               <div>
                 <dt>Állapot</dt>
@@ -607,7 +637,7 @@
           </div>
           <div class="prose">
             <p>
-              A Civil Portál egy készülő, egyszerűen használható online felület
+              A Civil Portál egy készülő, egyszerűen használható, modern online felület
               helyi civil szervezetek számára. Olyan helyet szeretnénk
               létrehozni, ahol a közösség egy helyen ismerheti meg a környék
               kezdeményezéseit és programjait.
@@ -620,7 +650,7 @@
               beszámolókat is közzétehetnek.
             </p>
             <p>
-              A pilot helyi szinten, várhatóan a Kistelek térségében indul.
+              A pilot helyi szinten, várhatóan a dél-alföldi térségben indul.
               Hosszabb távon egy nyílt, újrahasznosítható és más térségekben is
               alkalmazható modellt szeretnénk kialakítani.
             </p>
@@ -707,7 +737,7 @@
             </li>
             <li>
               <span class="check" aria-hidden="true">✓</span
-              ><span>Adminisztrátori jóváhagyáson alapuló hozzáférés</span>
+              ><span>Szervezeti struktúrán alapuló, többszintű hozzáférés</span>
             </li>
             <li>
               <span class="check" aria-hidden="true">✓</span
@@ -717,7 +747,7 @@
               <span class="check" aria-hidden="true">✓</span
               ><span
                 >Akadálymentességi és használhatósági szempontok
-                figyelembevétele</span
+                figyelembevételével</span
               >
             </li>
           </ul>
