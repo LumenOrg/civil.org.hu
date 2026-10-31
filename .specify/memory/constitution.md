@@ -1,50 +1,119 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report (temporary review note; remove before committing)
+- Version change: unversioned template -> 1.0.0 (initial ratification).
+- Modified principles: template slots I-V -> Accessible Civic Utility; Server-Owned Trust
+  Boundaries; Private Evidence and Safe Publication; Narrow, Sustainable Architecture;
+  Reproducible, Evidence-Led Delivery.
+- Added sections: Product and Architecture Constraints; Development Workflow and Quality Gates.
+- Removed sections: none; the two unnamed template section slots were filled.
+- Follow-up TODOs: none.
+-->
+# Civil Portal Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Accessible Civic Utility
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The portal MUST let people discover organizations and events anonymously, and MUST give
+organization administrators accessible, Hungarian-first workflows they can use without
+external technical help. Public and administration interfaces MUST use semantic controls,
+visible focus, keyboard access, clear labels and errors, and tested assistive-technology
+behavior for critical journeys. Public claims about accessibility MUST reflect verified
+behavior. The service exists to make local civic activity easier to find and publish.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Server-Owned Trust Boundaries
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+The server MUST deny organization-scoped access by default and enforce role, status, and
+ownership on every list, read, create, update, delete, media, and workflow path. An event's
+organization ownership MUST be assigned and preserved by the server; client filtering or
+hidden fields MUST NOT act as authorization. Pending, rejected, and suspended users MUST
+have only their explicitly permitted capabilities. Public and admin clients MUST use narrow
+Civil Portal API contracts. These boundaries protect organizations from cross-tenant access
+even when a client or generic backend endpoint is called directly.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Private Evidence and Safe Publication
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Every organization application MUST receive manual review supported by at least one
+private verification file before publication rights are granted. Verification files MUST
+never appear in public responses, media URLs, or search indexes. Approved organization
+admins MAY publish their own profiles and events directly; publication state MUST be
+enforced server-side and reflected in public reads and search. Rich text, uploaded media,
+and external URLs MUST be validated and rendered safely on the server. Privacy, retention,
+and deletion rules MUST be defined before collecting production verification files.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Narrow, Sustainable Architecture
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The MVP MUST center on Organization and Event content, public discovery, manual onboarding,
+and a dedicated administration SPA. Additions such as visitor accounts, posts, recurrence,
+and mandatory moderation MUST require a separate scope decision. The architecture MUST
+keep canonical records separate from rebuildable search and cache projections, and MUST
+support a national location model while pilot outreach focuses on the Kistelek district.
+Choose mature infrastructure and small domain-specific modules; a new dependency, service,
+or abstraction MUST have a concrete benefit and an understood maintenance cost. This keeps
+the service viable for a small nonprofit and future open-source use.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Reproducible, Evidence-Led Delivery
+
+Technology choices MUST pass a production-like proof of concept for authentication,
+cross-organization isolation, private media, publishing, deployment, migration, restore,
+and public discovery before they become final architecture decisions. Schema, access
+policies, environment configuration, and search-index settings MUST be versioned where
+the provider permits; any manual setup MUST be documented. Changes MUST include tests
+for the risks they introduce and a truthful account of checks actually run. Pilot
+decisions SHOULD use audience discovery and administrator self-service evidence, with
+content volume treated as an operational indicator.
+
+## Product and Architecture Constraints
+
+- The Kistelek district is the active pilot area. Registration is not geographically
+  restricted; national settlement and Budapest-district identifiers MUST remain stable
+  enough to support expansion without a location-model rewrite.
+- Public organization and event pages, combined search, and event date, location, and
+  category filters are MVP capabilities. Past events remain accessible through direct
+  links and organization archives but are excluded from default upcoming results.
+- The administration product is a dedicated SPA for organization admins and superadmins.
+  One organization per admin is an MVP workflow limit, not a permanent data-model rule.
+- The 2026-10-27 architecture note prefers a purpose-built application with Astro public
+  pages, a React and TypeScript admin SPA, a narrow Cloudflare Worker API, Supabase Auth
+  and PostgreSQL, and separate public and private media in R2. Algolia and Quill are
+  candidates subject to proof of concept. These preferences MUST NOT be treated as
+  validated implementation choices until their security, accessibility, deployment,
+  operational, and cost assumptions are tested.
+- Public search and cache data MUST be derived from canonical records. Publish,
+  unpublish, suspension, and deletion flows MUST remove stale public visibility; failed
+  synchronization MUST be repairable through retry or reconciliation.
+
+## Development Workflow and Quality Gates
+
+1. Before a feature is specified or built, check its fit with the MVP boundary and record
+   any unresolved domain, privacy, accessibility, or platform decision as open.
+2. Before adopting a platform or editor, exercise the relevant vertical slice in the
+   intended environment. Documentation claims alone do not close a proof-of-concept gate.
+3. For authorization changes, test direct requests, guessed identifiers, cross-organization
+   reads and writes, ownership changes, media access, bulk paths where present, and stale
+   sessions. For publication changes, test removal from public reads and search.
+4. For user-facing changes, test the critical journey with keyboard and accessibility
+   checks appropriate to the control. For data or deployment changes, verify migrations,
+   rollback or restore, and projection reconciliation where affected.
+5. Review each change for unintended scope growth, unsafe disclosure, type weakening,
+   unnecessary dependencies, and undocumented manual operations. Report which checks ran
+   and which behaviors remain unverified.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs Civil Portal specifications, plans, tasks, and implementation.
+An amendment MUST be proposed in the constitution file with a reason, a sync impact report,
+and a review of affected feature artifacts. The project maintainer MUST approve the
+amendment before it is treated as adopted; any incompatible existing work MUST receive an
+explicit migration or remediation plan. The temporary sync impact report MUST be removed
+before commit.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Version this document as MAJOR.MINOR.PATCH: increment MAJOR for incompatible principle or
+governance changes, MINOR for new principles or materially expanded guidance, and PATCH
+for clarifications without changed obligations. Ratification remains the original adoption
+date; Last Amended changes on each adopted edit. Every feature review MUST check its spec,
+plan, tasks, and delivered behavior against the current constitution and document any
+exception for maintainer approval. An exception MUST NOT silently weaken the trust or
+privacy boundaries above.
+
+**Version**: 1.0.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-10-31
