@@ -15,6 +15,7 @@ export function createEvents(referenceDate: Date): Event[] {
       description: 'Közös ültetés és beszélgetés a helyi kertekben.',
       topicIds: ['environment', 'community'], start: start(14),
       locationId: 'hu-cs-kistelek', online: false, organizerId: 'org-kertbaratok',
+      coHostIds: ['org-tanulas'],
     },
     {
       id: 'event-tanulokor', slug: 'online-tanulokor', name: 'Online tanulókör',
@@ -43,6 +44,7 @@ export function createEvents(referenceDate: Date): Event[] {
       description: 'Korábbi közösségi alkalom a kertben.',
       topicIds: ['environment', 'community'], start: start(-50),
       locationId: 'hu-cs-kistelek', online: false, organizerId: 'org-kertbaratok',
+      coHostIds: ['org-hid'],
     },
   ];
 }

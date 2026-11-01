@@ -8,6 +8,7 @@ export interface Event {
   locationId?: string;
   online: boolean;
   organizerId: string;
+  coHostIds?: string[];
   contributorIds?: string[];
 }
 

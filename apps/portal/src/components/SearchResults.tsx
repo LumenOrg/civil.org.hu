@@ -22,8 +22,8 @@ export function SearchResults({ status, catalog, results, events, contentType, h
   const resultCount = isEvents ? events.length : results.length;
   return <section className="results-section" aria-labelledby="results-heading">
     <div className="section-heading"><div><p className="eyebrow">Felfedezés</p><h2 id="results-heading" tabIndex={-1}>{isEvents ? 'Események' : 'Szervezetek'}</h2></div>{status === 'ready' && <span className="result-count" role="status" aria-live="polite">{resultCount} találat</span>}</div>
-    {status === 'loading' && <InlineLoading description="Találatok betöltése…" status="active" />}
-    {status === 'error' && <Tile className="state-box" role="alert"><h3>Nem sikerült betölteni az eredményeket</h3><p>Próbáld újra. A keresési beállításaid megmaradnak.</p><Button onClick={retry}>Újrapróbálom</Button></Tile>}
+    {status === 'loading' && <div role="status" aria-live="polite"><InlineLoading description="Találatok betöltése…" status="active" /></div>}
+    {status === 'error' && <Tile className="state-box" role="alert"><h3>Nem sikerült betölteni az eredményeket</h3><p>Próbáld újra. A keresési beállításaid megmaradnak.</p><Button onClick={retry}>Találatok betöltése újra</Button></Tile>}
     {status === 'ready' && selectedCollectionLength === 0 && <Tile className="state-box" role="status"><h3>{isEvents ? 'Még nincsenek események' : 'Még nincsenek szervezetek'}</h3><p>Most még nincs mit böngészni. Nézz vissza később.</p></Tile>}
     {status === 'ready' && isEvents && selectedCollectionLength && !hasUpcomingEvents && <Tile className="state-box" role="status"><h3>Nincs közelgő esemény</h3><p>Korábbi eseményeket a szervezetek profilján találsz.</p></Tile>}
     {status === 'ready' && selectedCollectionLength && (isEvents ? hasUpcomingEvents : true) && resultCount === 0 && <Tile className="state-box" role="status"><h3>Nincs találat</h3><p>Próbálj másik témát vagy helyet.</p><Button kind="tertiary" onClick={clearTopic}>Téma törlése</Button></Tile>}

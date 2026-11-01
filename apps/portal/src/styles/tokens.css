@@ -8,8 +8,12 @@
   --portal-accent-dark: #0e4e37;
   --portal-border: #cad8d0;
   --portal-focus: #b34c16;
+  --portal-error: #a12819;
   --portal-radius-sm: 0.5rem;
   --portal-radius-md: 1rem;
   --portal-radius-lg: 1.5rem;
   --portal-shadow: 0 1.25rem 3.75rem rgba(23, 49, 38, 0.09);
+  --portal-section-gap: 3.5rem;
+  --portal-logo-size: 2.25rem;
+  --portal-page-title-size: clamp(2.3rem, 5vw, 4rem);
 }

@@ -1,6 +1,7 @@
 @use '@carbon/react/scss/config' with (
   $css--font-face: false
 );
+// Keep Carbon's compiled roles aligned with the portal's semantic color tokens.
 @use '@carbon/react/scss/theme' with (
   $theme: (
     background: #f8f5ee,

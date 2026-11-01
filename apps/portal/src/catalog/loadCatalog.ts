@@ -41,7 +41,9 @@ export function validateCatalog(catalog: Catalog): Catalog {
     if (event.topicIds.length === 0 || event.topicIds.some((id) => !topicIds.has(id))) throw new Error('Invalid event topic');
     if (event.locationId && !locationIds.has(event.locationId)) throw new Error('Invalid event location');
     if (!event.online && !event.locationId) throw new Error('Physical event needs a location');
-    if (!ids.has(event.organizerId) || event.contributorIds?.some((id) => !ids.has(id))) throw new Error('Invalid event organization reference');
+    if (!ids.has(event.organizerId) || event.contributorIds?.some((id) => !ids.has(id))
+      || event.coHostIds?.some((id) => !ids.has(id) || id === event.organizerId)
+      || (event.coHostIds && new Set(event.coHostIds).size !== event.coHostIds.length)) throw new Error('Invalid event organization reference');
     eventIds.add(event.id);
     eventSlugs.add(event.slug);
   }

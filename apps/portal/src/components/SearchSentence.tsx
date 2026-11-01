@@ -10,6 +10,7 @@ const anywhere: LocationOption = { id: 'anywhere', label: 'Bárhol' };
 
 export interface SearchSentenceProps {
   contentType: ContentType;
+  topic: string;
   locationChoice: string;
   onContentTypeChange: (value: ContentType) => void;
   onTopicChange: (value: string) => void;
@@ -22,7 +23,7 @@ export interface SearchSentenceProps {
 }
 
 export function SearchSentence({
-  contentType, locationChoice, onContentTypeChange, onTopicChange,
+  contentType, topic, locationChoice, onContentTypeChange, onTopicChange,
   onLocationChange, onSearch, eventEnabled = false, nearEnabled = false,
   topicResetKey = 0, locationResetKey = 0,
 }: SearchSentenceProps) {
@@ -55,11 +56,12 @@ export function SearchSentence({
       <span className="sentence-word">ebben a témában:</span>
       <div className="sentence-control topic">
         <ComboBox key={topicResetKey} id="topic" titleText="Téma" aria-label="Téma" items={topics}
+          initialSelectedItem={topic ? (topics.find((item) => item.label === topic) ?? { id: 'custom', label: topic }) : undefined}
           itemToString={(item) => item?.label ?? ''}
           shouldFilterItem={({ item, inputValue }) => !inputValue || normalize(item.label).includes(normalize(inputValue))}
           allowCustomValue placeholder="bármilyen téma"
-          onInputChange={(value) => onTopicChange(value)}
-          onChange={({ selectedItem, inputValue }) => onTopicChange(selectedItem?.label ?? inputValue ?? '')} />
+          onInputChange={(value) => queueMicrotask(() => onTopicChange(value))}
+          onChange={({ selectedItem, inputValue }) => queueMicrotask(() => onTopicChange(selectedItem?.label ?? inputValue ?? ''))} />
       </div>
       <span className="sentence-word">, ezen a helyen:</span>
       <div className="sentence-control">

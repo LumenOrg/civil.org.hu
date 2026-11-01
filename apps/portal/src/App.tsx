@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { SkipToContent } from '@carbon/react';
 import { Link, Route, Routes, useLocation } from 'react-router';
 import { HomePage } from './pages/HomePage';
+import { SearchPage } from './pages/SearchPage';
+import { BrandMark } from './components/BrandMark';
 import { OrganizationPage } from './pages/OrganizationPage';
 import { EventPage } from './pages/EventPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -22,7 +24,7 @@ export default function App() {
       <SkipToContent href="#main">Ugrás a tartalomra</SkipToContent>
       <header className="site-header">
         <Link className="site-brand" to="/" aria-label="Civil Portál – kezdőlap">
-          <span className="brand-mark" aria-hidden="true">✳</span>
+          <BrandMark />
           <span>Civil Portál</span>
         </Link>
         <span className="header-caption">Helyi közösségek, nyitott lehetőségek</span>
@@ -30,6 +32,7 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/o/:slug" element={<OrganizationPage />} />
           <Route path="/e/:slug" element={<EventPage />} />
           <Route path="*" element={<NotFoundPage />} />

@@ -5,11 +5,14 @@ import { useCatalog } from '../catalog/useCatalog';
 import { locations } from '../catalog/locations';
 import { topics } from '../catalog/topics';
 import { NotFoundPage } from './NotFoundPage';
-import { formatEventDate, hungarianDateKey } from '../domain/event';
+import { formatEventDate } from '../domain/event';
+import { useHungarianDay } from '../hooks/useHungarianDay';
+import { organizationEvents } from '../catalog/organizationEvents';
 
 export function OrganizationPage() {
   const { slug } = useParams();
   const { status, catalog, retry } = useCatalog();
+  const now = useHungarianDay();
   const orgName = status === 'ready' ? catalog.organizations.find((item) => item.slug === slug)?.name : undefined;
   useEffect(() => {
     document.title = `${orgName ?? (status === 'error' ? 'Profilhiba' : status === 'ready' ? 'Oldal nem található' : 'Szervezet betöltése')} – Civil Portál`;
@@ -19,11 +22,9 @@ export function OrganizationPage() {
   const org = catalog.organizations.find((item) => item.slug === slug);
   if (!org) return <NotFoundPage />;
   const location = locations.find((item) => item.id === org.locationId);
-  const today = hungarianDateKey(new Date());
-  const pastEvents = catalog.events.filter((event) => event.organizerId === org.id && hungarianDateKey(new Date(event.start)) < today)
-    .sort((left, right) => right.start.localeCompare(left.start));
+  const { upcoming, past } = organizationEvents(org.id, catalog.events, now);
   return <div className="page-shell profile-page">
-    <Link className="back-link" to="/">← Vissza a kereséshez</Link>
+    <Link className="back-link" to="/search">← Vissza a kereséshez</Link>
     <header className="profile-header">
       <p className="eyebrow">Civil szervezet · {location?.label}</p>
       <h1>{org.name}</h1>
@@ -33,7 +34,9 @@ export function OrganizationPage() {
       <Column sm={4} md={5} lg={10} xlg={10} max={10}>
         {org.mission && <section className="profile-section"><h2>Küldetésünk</h2><p>{org.mission}</p></section>}
         <section className="profile-section"><h2>Tevékenységi területek</h2><ul className="topic-list">{org.activityAreaIds.map((id) => <Tag as="li" type="green" size="sm" key={id}>{topics.find((topic) => topic.id === id)?.label}</Tag>)}</ul></section>
-        {pastEvents.length > 0 && <section className="profile-section"><h2>Korábbi események</h2><ul>{pastEvents.map((event) => <li key={event.id}><Link to={`/e/${event.slug}`}>{event.name}</Link> · {formatEventDate(event.start)}</li>)}</ul></section>}
+        {upcoming.length > 0 && <section className="profile-section"><h2>Közelgő események</h2><ul>{upcoming.map(({ event, role }) => <li key={event.id}><Link to={`/e/${event.slug}`}>{event.name}</Link> · {formatEventDate(event.start)} · {role === 'host' ? 'Szervező' : 'Társszervező'}</li>)}</ul></section>}
+        {past.length > 0 && <section className="profile-section"><h2>Korábbi események</h2><ul>{past.map(({ event, role }) => <li key={event.id}><Link to={`/e/${event.slug}`}>{event.name}</Link> · {formatEventDate(event.start)} · {role === 'host' ? 'Szervező' : 'Társszervező'}</li>)}</ul></section>}
+        {!upcoming.length && !past.length && <p>Ehhez a szervezethez még nincs közzétett esemény.</p>}
       </Column>
       <Column as="aside" sm={4} md={3} lg={6} xlg={6} max={6}>
         <section className="profile-section"><h2>Hol találod?</h2><p>{location?.label}</p></section>
