@@ -1,10 +1,11 @@
 <!--
 Sync Impact Report (temporary review note; remove before committing)
-- Version change: 1.0.0 -> 1.1.0 (new project-wide UI implementation principle).
-- Modified principles: none; principles I-V retain their existing obligations.
-- Added principles: VI. Carbon-First UI Implementation.
+- Version change: 1.1.0 -> 1.2.0 (new architecture decision record principle).
+- Modified principles: none; principles I-VI retain their existing obligations.
+- Added principles: VII. Brief Architecture Decision Records.
 - Added sections: none.
 - Removed sections: none.
+- Modified sections: Development Workflow and Quality Gates (new ADR check).
 - Follow-up TODOs: none.
 -->
 # Civil Portal Constitution
@@ -76,6 +77,15 @@ not satisfy this principle: applicable UI implementations MUST follow it. This p
 consistent, accessible controls while preserving room for Civil Portal's defining
 interactions.
 
+### VII. Brief Architecture Decision Records
+
+Every newly adopted architectural decision or pivot MUST receive a short, dated
+Architecture Decision Record in `docs/adr/` as part of the change that adopts it. Each
+record MUST state the context, decision, main reason or tradeoff, and status. A pivot MUST
+link to the earlier record it supersedes instead of rewriting that history. Keep records
+to a few paragraphs or bullets and avoid duplicating feature plans. This preserves the
+reason for a choice without creating a second project manual.
+
 ## Product and Architecture Constraints
 
 - The Kistelek district is the active pilot area. Registration is not geographically
@@ -111,6 +121,8 @@ interactions.
 5. Review each change for unintended scope growth, unsafe disclosure, type weakening,
    unnecessary dependencies, and undocumented manual operations. Report which checks ran
    and which behaviors remain unverified.
+6. When a change adopts or pivots an architectural decision, check that its brief record
+   is included in `docs/adr/` before treating the decision as settled.
 
 ## Governance
 
@@ -129,4 +141,4 @@ plan, tasks, and delivered behavior against the current constitution and documen
 exception for maintainer approval. An exception MUST NOT silently weaken the trust or
 privacy boundaries above.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-11-01
+**Version**: 1.2.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-11-01

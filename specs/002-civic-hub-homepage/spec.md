@@ -16,13 +16,13 @@ As a visitor, I can use the homepage to discover civic activity even before I kn
 
 **Why this priority**: Search remains prominent, but the homepage also has immediate editorial value.
 
-**Independent Test**: Open the homepage with populated content and follow an organization, event, and news link.
+**Independent Test**: Open the homepage with populated content, follow an organization and event link, and read an attributed news or grant item.
 
 **Acceptance Scenarios**:
 
 1. **Given** a populated homepage, **When** a visitor reads from the top, **Then** the header and hero are followed by the search card, featured organizations, upcoming featured events, and NGO or grant news, in that order.
 2. **Given** a featured organization or event, **When** the visitor opens its card, **Then** its public profile opens at a directly accessible address.
-3. **Given** a news or grant item, **When** the visitor reads it, **Then** its title, source, publication date, summary, and destination are clear.
+3. **Given** a news or grant item, **When** the visitor reads it, **Then** its title, source, publication date, and summary are clear without implying that an external source page is linked.
 4. **Given** no eligible events or no curated news, **When** the homepage loads, **Then** the section explains the absence without an empty card or invented item.
 
 ---
@@ -41,7 +41,7 @@ As a visitor, I can set organization or event search criteria on the homepage, s
 2. **Given** valid criteria, **When** the visitor submits, **Then** the dedicated results page opens with the same search card, selected values, and matching results below.
 3. **Given** default criteria, **When** the visitor submits, **Then** organization results appear without requiring a topic, place, account, or location permission.
 4. **Given** the results page, **When** the visitor changes content type, topic, or place, **Then** results update there without another submission and other applicable criteria stay visible and unchanged.
-5. **Given** a direct results address or refresh, **When** the page opens, **Then** shareable criteria and matching results are restored; a current-position search requires a fresh explicit choice.
+5. **Given** a direct results address or refresh, **When** the page opens, **Then** shareable criteria and matching results are restored; a current-position search shows an explicit action to use the visitor's location again before showing nearby results.
 6. **Given** no matches or a retrieval failure, **When** results update, **Then** the page distinguishes those states, preserves criteria, and offers revision or retry.
 
 ---
@@ -80,7 +80,7 @@ As a keyboard, screen reader, or small-screen visitor, I can recognize the porta
 
 ### Edge Cases
 
-- Removed or unpublished organizations and events never remain in featured sections.
+- Removed or unpublished organizations and events never remain in featured sections once they are absent from the public catalog. Production publication filtering belongs upstream of that catalog.
 - A featured event dated before today in Hungary leaves the upcoming section but remains on its profile and applicable organization history.
 - Empty catalogs keep the search entry point and show truthful section states.
 - Expired or uncertain grant notices do not claim applications are open; they can be corrected or removed.
@@ -100,8 +100,8 @@ As a keyboard, screen reader, or small-screen visitor, I can recognize the porta
 - **FR-007**: Results MUST distinguish loading, no matches, empty catalog, and retrieval failure. Failure MUST allow retry without clearing criteria; no matches MUST offer a way to broaden search.
 - **FR-008**: The hub MUST show up to three explicitly selected, publicly visible organization cards with name, summary, locality, and profile link. Featured selection MUST be labeled as editorial, not as search ranking.
 - **FR-009**: The hub MUST show up to three explicitly selected, publicly visible events dated today or later in Hungarian local time, ordered by soonest start. Cards MUST show title, date, place or online status, organizer, and profile link.
-- **FR-010**: The hub MUST show up to three manually selected NGO news or grant items when available. Each MUST show title, source, publication date, brief summary, and destination. Grant copy MUST avoid unsupported eligibility, award, or open-deadline claims.
-- **FR-011**: Missing or ineligible featured content MUST produce a truthful section state; the hub MUST NOT present stale, unpublished, or invented listings as live opportunities.
+- **FR-010**: The hub MUST show up to three manually selected NGO news or grant items when available. Each MUST show title, source name, publication date, and brief summary as attributed text without an outbound destination in this prototype. Grant copy MUST avoid unsupported eligibility, award, or open-deadline claims.
+- **FR-011**: Featured selections MUST resolve only against the public catalog, so missing or ineligible entries produce a truthful section state and never appear as live opportunities. In production, publication and removal MUST be enforced upstream before entries reach that catalog; the fixture-only prototype does not establish that production behavior.
 - **FR-012**: An organization profile MUST list publicly visible upcoming and past events for which it is host or co-host, grouped by time, with date, role, and event link. Each event MUST appear once per profile.
 - **FR-013**: Public pages in this journey MUST use the existing coming-soon page logo as the main Civil Portál logo. The home link MUST have an accessible destination name.
 - **FR-014**: The layout MUST be modern, clean, responsive, and consistent, retaining the established warm and green visual identity, readable contrast, and visible focus.
@@ -112,13 +112,13 @@ As a keyboard, screen reader, or small-screen visitor, I can recognize the porta
 
 - **Organization**: Existing public profile; may be featured and may host or co-host events.
 - **Event**: Existing public profile, date, place or online status, host, and optional co-hosts; may be featured while upcoming.
-- **News or grant item**: Manually selected title, source, publication date, summary, and destination; informational content rather than an award or application record.
+- **News or grant item**: Manually selected title, source name, publication date, and summary; informational content rather than an award or application record. It has no external destination in this feature.
 - **Search criteria**: Content type, topic, and geographic scope carried from home to results and reflected in shareable results where applicable.
 - **Featured selection**: Editorial reference to a public organization or event, separate from search ordering.
 
 ### Scope Boundaries
 
-This feature reorganizes the public discovery prototype and adds static, manually selected hub content and organization event lists. RSS ingestion, a news publishing system, organization self-service, grant applications, paid placement, personalization, and production data integration are outside this feature.
+This feature reorganizes the public discovery prototype and adds static, manually selected hub content and organization event lists. Outbound news/grant links, RSS ingestion, a news publishing system, organization self-service, grant applications, paid placement, personalization, and production data integration are outside this feature.
 
 ## Success Criteria *(mandatory)*
 
@@ -127,7 +127,7 @@ This feature reorganizes the public discovery prototype and adds static, manuall
 - **SC-001**: At least 90% of first-time test visitors can identify search, a featured organization, an upcoming event, and a news item on the homepage in under two minutes.
 - **SC-002**: At least 90% of first-time test visitors can submit a homepage search and correctly identify the dedicated results page in under one minute.
 - **SC-003**: In acceptance tests, 100% of valid searches retain selected content type, topic, and listed place on results; changing one criterion updates results while retaining other applicable values.
-- **SC-004**: In acceptance tests, 100% of featured events are dated today or later in Hungarian local time, and no unpublished or removed entity appears in a featured section.
+- **SC-004**: In prototype acceptance tests, 100% of featured events are dated today or later in Hungarian local time, and no entity absent from the public catalog appears in a featured section. Production unpublication requires a separate server-projection test before real content goes live.
 - **SC-005**: In acceptance tests, 100% of hosted and co-hosted events appear exactly once in the appropriate time group of each linked organization profile.
 - **SC-006**: Every primary journey in Stories 1-3 is completable by keyboard, and two representative assistive-technology setups can distinguish navigation, results, empty states, and errors.
 - **SC-007**: At widths down to 320 CSS pixels, these pages remain readable and operable without horizontal scrolling.
@@ -140,6 +140,6 @@ For SC-001 and SC-002, test at least ten intended-audience visitors unfamiliar w
 - The interface remains Hungarian-first; this specification is in English for planning.
 - The reference logo is the inline SVG in `public/index.html`, rather than the current portal prototype's text symbol.
 - “Featured” means manually chosen, not newly registered, endorsed, or objectively more relevant.
-- News and grant items are manually curated now. Future RSS requires a separate source, attribution, freshness, and editorial-review decision.
+- News and grant items are manually curated now and display source names without external links. Future outbound links and RSS require a separate source, server-side URL validation/rendering, attribution, freshness, and editorial-review decision.
 - Prototype organizations and events remain clearly labeled as fictional examples until approved real content exists. Invented news or grant examples require the same clear labeling.
 - `specs/001-civic-directory-discovery/spec.md` still governs search and profile behavior except where this feature moves results off the homepage or expands organization event lists.
