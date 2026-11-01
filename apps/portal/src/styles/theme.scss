@@ -1,0 +1,21 @@
+@use '@carbon/react/scss/config' with (
+  $css--font-face: false
+);
+@use '@carbon/react/scss/theme' with (
+  $theme: (
+    background: #f8f5ee,
+    layer-01: #fffdf8,
+    layer-02: #eaf2ed,
+    text-primary: #17251f,
+    text-secondary: #526159,
+    interactive: #176b4d,
+    link-primary: #0e4e37,
+    border-subtle-01: #cad8d0,
+    focus: #b34c16,
+  )
+);
+@use '@carbon/react';
+
+:root {
+  @include theme.theme();
+}

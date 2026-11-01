@@ -1,11 +1,13 @@
 {
   "name": "civilportal",
   "private": true,
+  "packageManager": "pnpm@12.16.1",
   "scripts": {
     "deploy": "wrangler deploy",
     "deploy:dry-run": "wrangler deploy --dry-run"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.0.3",
     "wrangler": "^4.0.0"
   }
 }

@@ -1,0 +1,15 @@
+:root {
+  --portal-bg: #f8f5ee;
+  --portal-surface: #fffdf8;
+  --portal-surface-soft: #eaf2ed;
+  --portal-text: #17251f;
+  --portal-muted: #526159;
+  --portal-accent: #176b4d;
+  --portal-accent-dark: #0e4e37;
+  --portal-border: #cad8d0;
+  --portal-focus: #b34c16;
+  --portal-radius-sm: 0.5rem;
+  --portal-radius-md: 1rem;
+  --portal-radius-lg: 1.5rem;
+  --portal-shadow: 0 1.25rem 3.75rem rgba(23, 49, 38, 0.09);
+}

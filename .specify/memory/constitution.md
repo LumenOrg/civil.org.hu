@@ -1,11 +1,10 @@
 <!--
 Sync Impact Report (temporary review note; remove before committing)
-- Version change: unversioned template -> 1.0.0 (initial ratification).
-- Modified principles: template slots I-V -> Accessible Civic Utility; Server-Owned Trust
-  Boundaries; Private Evidence and Safe Publication; Narrow, Sustainable Architecture;
-  Reproducible, Evidence-Led Delivery.
-- Added sections: Product and Architecture Constraints; Development Workflow and Quality Gates.
-- Removed sections: none; the two unnamed template section slots were filled.
+- Version change: 1.0.0 -> 1.1.0 (new project-wide UI implementation principle).
+- Modified principles: none; principles I-V retain their existing obligations.
+- Added principles: VI. Carbon-First UI Implementation.
+- Added sections: none.
+- Removed sections: none.
 - Follow-up TODOs: none.
 -->
 # Civil Portal Constitution
@@ -63,6 +62,20 @@ for the risks they introduce and a truthful account of checks actually run. Pilo
 decisions SHOULD use audience discovery and administrator self-service evidence, with
 content volume treated as an operational indicator.
 
+### VI. Carbon-First UI Implementation
+
+IBM Carbon MUST be Civil Portal's default component library. UI implementations MUST reuse
+applicable Carbon components, patterns, and built-in accessibility behavior. Implementations
+MUST prefer composing and configuring Carbon components over building custom equivalents.
+A custom component MAY be used when Carbon does not adequately cover a requirement or
+when a documented product-specific interaction requires one; the reason MUST be recorded
+with the feature.
+Custom components MUST meet the same semantic, keyboard, assistive-technology, and
+design-token requirements as Carbon-based UI. Installing or importing Carbon alone does
+not satisfy this principle: applicable UI implementations MUST follow it. This provides
+consistent, accessible controls while preserving room for Civil Portal's defining
+interactions.
+
 ## Product and Architecture Constraints
 
 - The Kistelek district is the active pilot area. Registration is not geographically
@@ -116,4 +129,4 @@ plan, tasks, and delivered behavior against the current constitution and documen
 exception for maintainer approval. An exception MUST NOT silently weaken the trust or
 privacy boundaries above.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-10-31
+**Version**: 1.1.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-11-01
