@@ -1,13 +1,25 @@
-import { Link, Route, Routes } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { SkipToContent } from '@carbon/react';
+import { Link, Route, Routes, useLocation } from 'react-router';
 import { HomePage } from './pages/HomePage';
 import { OrganizationPage } from './pages/OrganizationPage';
 import { EventPage } from './pages/EventPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export default function App() {
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      document.getElementById('main')?.focus();
+      previousPath.current = pathname;
+    }
+  }, [pathname]);
+
   return (
     <>
-      <a className="skip-link" href="#main">Ugrás a tartalomra</a>
+      <SkipToContent href="#main">Ugrás a tartalomra</SkipToContent>
       <header className="site-header">
         <Link className="site-brand" to="/" aria-label="Civil Portál – kezdőlap">
           <span className="brand-mark" aria-hidden="true">✳</span>

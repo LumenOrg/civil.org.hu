@@ -9,6 +9,7 @@
     text-primary: #17251f,
     text-secondary: #526159,
     interactive: #176b4d,
+    text-on-color: #ffffff,
     link-primary: #0e4e37,
     border-subtle-01: #cad8d0,
     focus: #b34c16,
@@ -18,4 +19,7 @@
 
 :root {
   @include theme.theme();
+  --cds-button-primary: #176b4d;
+  --cds-button-primary-hover: #10583f;
+  --cds-button-primary-active: #0b432f;
 }

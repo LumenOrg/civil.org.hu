@@ -103,3 +103,57 @@ success rates.
 - Manual keyboard and two screen-reader/browser journeys in `quickstart.md` are the
   remaining T035 gate. Record actual setups, announcements, focus behavior, and any
   WCAG 2.2 AA gaps before marking that task complete.
+
+## Constitution v1.1.0 Carbon adoption correction
+
+- Source audit found the sentence controls already used Carbon Select, ComboBox, and
+  Button. Topic ComboBox accepts suggested topics or custom keywords; location
+  ComboBox accepts the predefined place list. These remain Carbon controls. A plain
+  Search input would not provide both suggestion and listed-place behaviors.
+- Native retry buttons on both profile error views were replaced with Carbon Button.
+  The sentence now uses Carbon Form within a Tile; loading feedback uses InlineLoading,
+  and location-permission feedback uses InlineNotification. Result and state surfaces
+  use Tile, activity labels use read-only Tag, and result/profile layouts use Grid and
+  Column. Superseded custom card-grid, profile-grid, pill, and Carbon-internal CSS
+  overrides were removed. `rg` found no native `button`, `input`, `select`, or
+  `textarea` elements in app TSX source after the change.
+- Remaining custom composition has a specific purpose: SearchSentence arranges Carbon
+  controls into the approved fill-in-the-blanks sentence and wraps them responsively;
+  OrganizationResultCard and EventResultCard provide domain content inside Carbon
+  Tiles. Semantic profile sections, the small public header/footer, and React Router
+  links provide document structure and navigation. Result-state headings and guidance
+  are composed within Carbon Tiles with Carbon actions. No custom interactive control
+  or new wrapper abstraction was added.
+- After the correction, local `tsc --noEmit` passed, Vitest passed 11/11 tests, Vite
+  build passed, and Playwright passed 22/22 Chromium tests, including axe WCAG-tagged
+  checks and 320 CSS-pixel overflow checks. Desktop homepage/profile and 320-pixel
+  homepage/event-profile screenshots were visually inspected; the sentence, cards,
+  tags, and columns remained readable and aligned. Carbon Sass dependency warnings
+  remain. Manual screen-reader and complete keyboard journeys remain T035.
+- This pass used installed package binaries directly because the root's existing
+  `packageManager: pnpm@12.16.1` caused the available pnpm 11 launcher to attempt an
+  unavailable registry fetch. No package or lockfile was changed for this correction.
+  The user-visible Carbon component correction has a manual patch changeset.
+
+## Phase 9 convergence implementation
+
+- T044–T050 are complete. The skip link uses Carbon `SkipToContent` and targets `#main`;
+  the sentence keeps Carbon controls and reads as a single Hungarian search request
+  across default, topic, event, listed-place, and Near me choices. The topic ComboBox
+  clears visibly with its results. Location callbacks from an outdated Near me request
+  cannot replace a later manual choice.
+- Home, organization, event, and missing routes set descriptive document titles. A
+  client-side path change focuses the main landmark after navigation; direct loads
+  retain normal initial keyboard focus. Carbon primary-button custom properties carry
+  the dark-green palette for search and retry actions. Event results refresh at the
+  next Europe/Budapest calendar midnight, including daylight-saving days.
+- Direct app binaries passed `tsc --noEmit`, 11/11 Vitest tests, Vite build, and
+  29/29 Chromium Playwright checks. New browser checks cover sentence order and
+  320 CSS-pixel wrapping, visible skip-link focus, topic clearing, late geolocation
+  denial after a listed place or Anywhere choice, route titles and focus, primary
+  button hover/focus and WCAG AA text contrast, and date rollover without reload.
+  Axe WCAG-tagged scans on home and representative profiles passed. The build still
+  reports Sass deprecations from Carbon dependencies.
+- T035 remains open: the complete manual keyboard-only journey and two distinct
+  screen-reader/browser journeys from `quickstart.md` have not been performed. The
+  automated checks above do not establish WCAG 2.2 AA conformance.

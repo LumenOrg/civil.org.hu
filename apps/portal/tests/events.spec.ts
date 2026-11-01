@@ -108,3 +108,69 @@ test('Near me uses granted position for organizations and events', async ({ page
   await expect(page.getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();
   await expect(page.getByText('Körülbelül 25 km-en belüli helyek')).toBeVisible();
 });
+
+test('late geolocation denial preserves a location selected while permission was pending', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (_success: PositionCallback, failure: PositionErrorCallback) => {
+          (window as Window & { denyLocation?: () => void }).denyLocation = () => failure({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  const location = page.getByRole('combobox', { name: 'Hely' });
+  await location.fill('A közelemben');
+  await page.getByRole('option', { name: 'A közelemben' }).click();
+  await expect(page.getByText('Helyzet meghatározása…')).toBeVisible();
+  await location.fill('Kistelek');
+  await page.getByRole('option', { name: 'Kistelek' }).click();
+  await expect(location).toHaveValue('Kistelek');
+  await page.evaluate(() => (window as Window & { denyLocation?: () => void }).denyLocation?.());
+  await expect(location).toHaveValue('Kistelek');
+  await expect(page.getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+  await expect(page.getByText('A helymeghatározás nem érhető el')).toHaveCount(0);
+});
+
+test('late geolocation denial preserves Anywhere selected while permission was pending', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (_success: PositionCallback, failure: PositionErrorCallback) => {
+          (window as Window & { denyLocation?: () => void }).denyLocation = () => failure({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError);
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  const location = page.getByRole('combobox', { name: 'Hely' });
+  await location.fill('A közelemben');
+  await page.getByRole('option', { name: 'A közelemben' }).click();
+  await expect(page.getByText('Helyzet meghatározása…')).toBeVisible();
+  await location.fill('Bárhol');
+  await page.getByRole('option', { name: 'Bárhol' }).click();
+  await expect(location).toHaveValue('Bárhol');
+  await page.evaluate(() => (window as Window & { denyLocation?: () => void }).denyLocation?.());
+  await expect(location).toHaveValue('Bárhol');
+  await expect(page.getByRole('status').filter({ hasText: '6 találat' })).toBeVisible();
+});
+
+test('an event from yesterday disappears when the Hungarian date changes without reload', async ({ page }) => {
+  await page.clock.pauseAt(new Date('2026-11-01T23:59:59+01:00'));
+  await page.route('**/src/catalog/events.ts*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `export const events = [{ id: 'event-midnight', slug: 'ejszakai-esemeny', name: 'Éjszakai esemény', topicIds: ['community'], start: '2026-11-01T17:00:00+01:00', locationId: 'hu-cs-kistelek', online: false, organizerId: 'org-kertbaratok' }];`,
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Mit keresel?' }).selectOption('events');
+  await expect(page.getByRole('link', { name: 'Éjszakai esemény' })).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect(page.getByRole('link', { name: 'Éjszakai esemény' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Nincs közelgő esemény' })).toBeVisible();
+});

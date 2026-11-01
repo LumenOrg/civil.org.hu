@@ -21,6 +21,19 @@ export function hungarianDateKey(date: Date): string {
   return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
+export function millisecondsUntilNextHungarianDay(now: Date): number {
+  const today = hungarianDateKey(now);
+  const start = now.getTime();
+  let low = start;
+  let high = start + 27 * 60 * 60 * 1000;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (hungarianDateKey(new Date(middle)) === today) low = middle + 1;
+    else high = middle;
+  }
+  return low - start;
+}
+
 export function formatEventDate(start: string): string {
   return new Intl.DateTimeFormat('hu-HU', {
     timeZone: 'Europe/Budapest', dateStyle: 'long', timeStyle: 'short',

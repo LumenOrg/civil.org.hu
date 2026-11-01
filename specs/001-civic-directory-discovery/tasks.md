@@ -173,6 +173,18 @@ actually be measured before considering deployment.
 
 ---
 
+## Phase 8: Carbon Component Adoption Correction
+
+**Purpose**: Apply constitution v1.1.0 to the existing frontend without changing the
+approved discovery interaction or adding infrastructure.
+
+- [X] T040 Audit apps/portal/src JSX against Carbon component coverage; record which controls already use Carbon and which custom controls, surfaces, tags, status patterns, and grids need replacement in specs/001-civic-directory-discovery/validation.md.
+- [X] T041 Replace native retry buttons and applicable form/loading/notification patterns with Carbon React components in apps/portal/src/components/ and apps/portal/src/pages/ while retaining visible labels, alerts, retry behavior, and the sentence search.
+- [X] T042 Use Carbon Tile, Tag, Grid, and Column for result cards, topic labels, and responsive result/profile layouts; remove superseded custom CSS in apps/portal/src/styles/app.css while retaining the coming-soon palette and semantic profile content.
+- [X] T043 Verify Carbon components are used in source, run typecheck, unit tests, build, Chromium journeys and accessibility checks, inspect desktop and 320 CSS-pixel layouts, document remaining custom composition and unverified manual accessibility work in specs/001-civic-directory-discovery/validation.md, and add a manual app patch changeset in .changeset/carbon-adoption.md.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -180,6 +192,9 @@ actually be measured before considering deployment.
 Setup T001-T003 -> foundation T004-T006 -> US1 T007-T013 -> US2 T014-T020
 -> **runnable organization prototype** -> US3 T021-T031 -> US4 T032-T035
 -> polish T036-T039.
+
+Carbon correction T040 -> T041-T042 -> T043 follows the original implementation;
+T035 remains an independent manual accessibility gate.
 
 The first demo gate is after US2, not after US1: the homepage sentence search is the
 product experience being validated. No backend, shared package, deployment, or real
@@ -250,3 +265,13 @@ Do not mark a story complete because tests were written; run them and record the
   required proof of concept; those are not tasks in this local prototype.
 - Changesets manages workspace versions and changelogs manually from setup; no task
   may add automatic publishing, release pipelines, or release-only CI.
+
+## Phase 9: Convergence
+
+- [X] T044 CRITICAL: Replace the hand-built skip link in apps/portal/src/App.tsx with Carbon SkipToContent, retaining the Hungarian label and #main target; verify keyboard focus and visible focus treatment in apps/portal/tests/accessibility.spec.ts per Constitution VI (contradicts).
+- [X] T045 Make the homepage fill-in-the-blanks sentence grammatically coherent for default, suggested-topic, free-text, content-type, Anywhere, listed-location, and Near me combinations without losing Carbon controls or the approved interaction; verify its reading order and 320 CSS-pixel wrapping in apps/portal/src/components/SearchSentence.tsx and apps/portal/tests/accessibility.spec.ts per FR-002 and US2/AC1 (partial).
+- [X] T046 Keep the visible Carbon topic ComboBox value synchronized when “Téma törlése” clears a free-text keyword, so the shown criterion matches the restored results; add a browser regression in apps/portal/tests/search.spec.ts per FR-009 and SC-007 (partial).
+- [X] T047 Guard asynchronous geolocation callbacks in apps/portal/src/pages/HomePage.tsx so a denial or failure cannot overwrite a listed location or Anywhere selected after the Near me request began; cover the pending-request switch in apps/portal/tests/events.spec.ts per FR-008 and FR-009 (contradicts).
+- [X] T048 Set descriptive route-specific document titles and restore logical keyboard/screen-reader focus after client-side navigation among homepage, organization and event profiles, and not-found routes; add browser checks for route transitions and direct loads in apps/portal/tests/accessibility.spec.ts per FR-014 and US4/AC1–3 (missing).
+- [X] T049 Set supported Carbon primary-button theme tokens in apps/portal/src/styles/theme.scss so search and retry actions use the specified dark-green palette rather than the generated blue default; verify hover, focus, and text contrast without overriding Carbon internals per FR-015 (partial).
+- [X] T050 Recompute homepage upcoming-event results when the Hungarian local date changes while the page remains open, and add a fixed-clock boundary test so yesterday's event disappears without a reload in apps/portal/src/pages/HomePage.tsx and apps/portal/tests/events.spec.ts per FR-019 (partial).

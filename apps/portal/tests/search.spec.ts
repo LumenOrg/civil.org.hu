@@ -39,6 +39,16 @@ test('search shows no matches separately from catalog failure', async ({ page })
   await expect(page.getByText('Próbálj másik témát')).toBeVisible();
 });
 
+test('clearing a free-text topic updates the visible ComboBox and results', async ({ page }) => {
+  await page.goto('/');
+  const topic = page.getByRole('combobox', { name: 'Téma' });
+  await topic.fill('teljesen ismeretlen');
+  await expect(page.getByRole('heading', { name: 'Nincs találat' })).toBeVisible();
+  await page.getByRole('button', { name: 'Téma törlése' }).click();
+  await expect(topic).toHaveValue('');
+  await expect(page.getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+});
+
 test('empty organization catalog has its own state', async ({ page }) => {
   await page.route('**/src/catalog/organizations.ts*', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/javascript', body: 'export const organizations = [];' });
@@ -57,6 +67,7 @@ test('catalog loading failure offers retry and preserves search criteria', async
   await expect(page.getByRole('heading', { name: 'Nem sikerült betölteni az eredményeket' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Téma' }).fill('kertbarát');
   await expect(page.getByRole('button', { name: 'Újrapróbálom' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Újrapróbálom' })).toHaveCSS('background-color', 'rgb(23, 107, 77)');
   await expect(page.getByRole('combobox', { name: 'Téma' })).toHaveValue('kertbarát');
   await page.unroute('**/src/catalog/organizations.ts*');
   await page.getByRole('button', { name: 'Újrapróbálom' }).click();

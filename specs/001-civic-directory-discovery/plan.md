@@ -70,6 +70,7 @@ topics and listed locations. Only Organization and Event public data shapes are 
 | III. Private Evidence and Safe Publication | Not exercised: no application, upload, verification, or publishing workflow. | Not exercised: fictional public data only; no private files or verification claims. |
 | IV. Narrow, Sustainable Architecture | Pass as a partial discovery slice; a full MVP still needs later admin workflows. | Pass: one app, no unused API/packages, derived local results, stable `locationId` values for settlements and Budapest districts, Kistelek visual/pilot context. Past-event direct access and organizer-profile links preserve the constitution's public event behavior; the wider MVP remains separate. |
 | V. Reproducible, Evidence-Led Delivery | Pass: production technology choices are deferred pending proof of concept. | Pass: local run, typecheck, build, targeted tests, accessibility checks, manual Changesets version/changelog management, and unverified release gates are documented. |
+| VI. Carbon-First UI Implementation | Added in constitution v1.1.0 after the original planning gate; requires a source-level correction. | Carbon Form, Select, ComboBox, Button, InlineLoading, InlineNotification, Tile, Tag, Grid, and Column are used where applicable. The sentence arrangement remains a documented product-specific composition of Carbon controls. |
 
 No constitutional exception is requested. The user explicitly asks for a prototype-first
 slice; this plan must not be described as a complete production MVP.
@@ -154,6 +155,25 @@ a maintainer runs the version command.
    Use the visitor protocol in spec.md for SC-001, both parts of SC-002, and SC-008.
    Record user-task and local timing outcomes separately; leave SC-009 unverified until
    hosted-pilot measurement. Do not claim unrun checks.
+
+## Carbon Component Adoption Correction
+
+The homepage keeps its fill-in-the-blanks sentence layout because that interaction is a
+defining product requirement. Compose it from Carbon Form, Select, ComboBox, Button, and
+Tile instead of replacing it with a conventional search form. Topic entry needs both
+suggestions and free text, while location entry must select a listed place; Carbon
+ComboBox supports both behaviors through configuration. A standalone Carbon Search
+input would lose the topic suggestions and listed-location choice.
+
+Use Carbon Tile for result and state surfaces, Tag for read-only activity labels,
+Grid and Column for result and profile layouts, Button for retry actions, and Carbon
+loading and notification components for matching status feedback. Retain semantic
+headings, profile sections, links, and the small public site shell as content structure.
+The sentence wrapping, profile content hierarchy, and route-aware links are
+product-specific composition; no additional component abstraction is needed. Check
+actual JSX usage and primary journeys after the substitution, not just the dependency
+list. Record the visible UI correction with a manual app patch changeset. This
+correction does not add a service, package, or new feature.
 
 ## Integration Boundary and Future Considerations
 
