@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Button, ComboBox, Form, Select, SelectItem, Tile } from '@carbon/react';
 import { locations } from '../catalog/locations';
 import { topics } from '../catalog/topics';
@@ -33,7 +33,7 @@ export function SearchSentence({
   const selectedLocation = options.find((item) => item.id === locationChoice) ?? anywhere;
   useEffect(() => { setLocationInput(selectedLocation.label); }, [selectedLocation.label]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locationError || (locationInput.trim() && locationInput !== selectedLocation.label)) {
       setLocationError(true);

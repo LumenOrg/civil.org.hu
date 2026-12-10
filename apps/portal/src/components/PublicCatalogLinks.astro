@@ -1,0 +1,13 @@
+---
+import type { Catalog } from '../catalog/loadCatalog';
+interface Props { catalog: Catalog }
+const { catalog } = Astro.props;
+---
+<section class="hub-section public-browse" aria-labelledby="browse-heading">
+  <div class="section-heading"><div><p class="eyebrow">Böngészés</p><h2 id="browse-heading">Minden bemutató profil</h2></div></div>
+  <p>Az összes kitalált szervezet és esemény keresés nélkül is elérhető.</p>
+  <div class="browse-columns">
+    <div><h3>Szervezetek</h3><ul>{catalog.organizations.map((item) => <li><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></div>
+    <div><h3>Események</h3><ul>{catalog.events.map((item) => <li><a href={`/e/${item.slug}`}>{item.name}</a></li>)}</ul></div>
+  </div>
+</section>

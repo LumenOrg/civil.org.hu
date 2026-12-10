@@ -7,16 +7,16 @@ test('home submits by button and Enter; results refine without moving focus', as
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole('button', { name: 'Találatok megtekintése' }).click();
   await expect(page).toHaveURL(/\/search\?topic=kertbar%C3%A1t$/);
-  await expect(page.locator('#main')).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Keresési találatok' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Téma' })).toHaveValue('kertbarát');
-  await expect(page.getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+  await expect(page.locator('.results-section').getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
   const topic = page.getByRole('combobox', { name: 'Téma' });
   await topic.fill('nincs ilyen');
   await expect(topic).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Nincs találat' })).toBeVisible();
   await page.getByRole('button', { name: 'Téma törlése' }).click();
   await expect(page.getByRole('combobox', { name: 'Téma' })).toHaveValue('');
-  await expect(page.getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+  await expect(page.locator('.results-section').getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Téma' }).fill('kertbarát');
   await page.getByRole('combobox', { name: 'Téma' }).press('Enter');
@@ -41,6 +41,7 @@ test('direct query, refresh, correction and Back keep visible criteria aligned',
 
 test('results page changes type and place live without another submit', async ({ page }) => {
   await page.goto('/search?topic=kert');
+  const initialHistoryLength = await page.evaluate(() => history.length);
   const type = page.getByRole('combobox', { name: 'Mit keresel?' });
   await type.selectOption('events');
   await expect(page.getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();
@@ -49,6 +50,7 @@ test('results page changes type and place live without another submit', async ({
   await expect(page).toHaveURL(/place=hu-cs-szeged/);
   await expect(page.getByRole('heading', { name: 'Nincs találat' })).toBeVisible();
   await expect(type).toHaveValue('events');
+  expect(await page.evaluate(() => history.length)).toBe(initialHistoryLength);
 });
 
 test('invalid typed place blocks home navigation', async ({ page }) => {
@@ -59,18 +61,14 @@ test('invalid typed place blocks home navigation', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('empty and failure states preserve search criteria', async ({ page }) => {
-  await page.route('**/src/catalog/organizations.ts*', async (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'export const organizations = [];' }));
-  await page.route('**/src/catalog/events.ts*', async (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'export const events = [];' }));
+test('search page is noindex, exposes profile links, and has a no-JavaScript browse fallback', async ({ page, browser, request }) => {
+  const response = await request.get('/search?topic=kert');
+  expect(await response.text()).toContain('noindex, nofollow');
   await page.goto('/search?topic=kert');
-  await expect(page.getByRole('heading', { name: 'Még nincsenek szervezetek' })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Téma' })).toHaveValue('kert');
-  await page.unrouteAll();
-  await page.route('**/src/catalog/organizations.ts*', (route) => route.abort());
-  await page.goto('/search?topic=kert');
-  await expect(page.getByRole('heading', { name: 'Nem sikerült betölteni az eredményeket' })).toBeVisible();
-  await page.unrouteAll();
-  await page.getByRole('button', { name: 'Találatok betöltése újra' }).click();
-  await expect(page.getByRole('combobox', { name: 'Téma' })).toHaveValue('kert');
-  await expect(page.getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+  await expect(page.locator('.results-section').getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toHaveAttribute('href', '/o/kisteleki-kertbarat-kor');
+  const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJsContext.newPage();
+  await noJsPage.goto('/search?topic=kert');
+  await expect(noJsPage.getByRole('link', { name: 'Böngészd az összes bemutató profilt keresés nélkül' })).toHaveAttribute('href', '/#browse-heading');
+  await noJsContext.close();
 });

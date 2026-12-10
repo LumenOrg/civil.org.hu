@@ -49,4 +49,6 @@ export function createEvents(referenceDate: Date): Event[] {
   ];
 }
 
-export const events: Event[] = createEvents(new Date());
+// Astro sets this once per build so static HTML and the browser import share a date seed.
+export const fixtureReferenceIso = import.meta.env?.PUBLIC_FIXTURE_REFERENCE_ISO ?? new Date().toISOString();
+export const events: Event[] = createEvents(new Date(fixtureReferenceIso));

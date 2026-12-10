@@ -29,4 +29,8 @@ describe('home editorial selection', () => {
     expect(selected.news).toEqual([content.news[0]]);
     expect(selectHomeContent({ organizations: [], events: [] }, { ...content, news: [] }, new Date()).news).toEqual([]);
   });
+  it('drops fictional news with invalid dates and never adds outbound links', () => {
+    const invalid = { ...content.news[0], id: 'invalid-date', publishedAt: '2026-02-30' };
+    expect(selectHomeContent({ organizations: [], events: [] }, { ...content, news: [invalid] }, new Date()).news).toEqual([]);
+  });
 });

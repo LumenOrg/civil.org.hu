@@ -32,3 +32,17 @@ test('local search timing with 100 organizations and 100 events', () => {
   const eventTiming = measure(() => filterEvents(eventSample, criteria, now).length);
   console.log(`Local in-process filter timing, 100 records/type, 50 runs each: organizations median ${organizationTiming.medianMs.toFixed(2)} ms, p95 ${organizationTiming.p95Ms.toFixed(2)} ms; events median ${eventTiming.medianMs.toFixed(2)} ms, p95 ${eventTiming.p95Ms.toFixed(2)} ms`);
 });
+
+test('complete browser search interaction and raw profile HTML are local-only evidence', async ({ page, request }) => {
+  const profile = await request.get('/o/kisteleki-kertbarat-kor');
+  const html = await profile.text();
+  expect(html).toContain('Közös kertek és természetközeli programok');
+  expect(html).not.toContain('client="load"');
+  await page.goto('/search');
+  const start = Date.now();
+  await page.getByRole('combobox', { name: 'Téma' }).fill('kertbarát');
+  await expect(page.locator('.results-section').getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
+  const elapsed = Date.now() - start;
+  expect(elapsed).toBeLessThan(3000);
+  console.log(`Local complete browser search interaction: ${elapsed} ms`);
+});

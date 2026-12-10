@@ -4,14 +4,14 @@ This private workspace app demonstrates a civic hub and public discovery of fict
 
 ## Run locally
 
-Use Node.js 22.12 or newer and pnpm. From the repository root:
+Use Node.js 22.23.4 or newer on a supported even-numbered release, and pnpm. From the repository root:
 
 ```sh
 pnpm install
 pnpm --filter @civilportal/portal dev
 ```
 
-Open the address printed by Vite. No account, API key, database, or environment file is needed.
+Open the address printed by Astro. No account, API key, database, or environment file is needed.
 
 ## Verify
 
@@ -19,12 +19,16 @@ Open the address printed by Vite. No account, API key, database, or environment 
 pnpm --filter @civilportal/portal typecheck
 pnpm --filter @civilportal/portal test
 pnpm --filter @civilportal/portal build
+pnpm --filter @civilportal/portal preview
 pnpm --filter @civilportal/portal test:e2e
+pnpm exec changeset status
 ```
 
-The browser suite uses local Chromium. Install it with `pnpm --filter @civilportal/portal exec playwright install chromium` if Playwright requests it. The home page has a shared search card and curated examples. Submitting opens `/search`; results there refine as criteria change. The URL holds type, topic, and place, never coordinates. A direct or refreshed nearby URL requires a fresh location action.
+The browser suite builds the portal and uses Astro production preview with local Chromium. Install it with `pnpm --filter @civilportal/portal exec playwright install chromium` if Playwright requests it. The home page has a search card and curated examples. Submitting opens `/search`; results there refine as criteria change. The URL holds type, topic, and place, never coordinates. Choosing Near me at home sends only a marker; location permission is requested by a separate results-page action. A direct or refreshed nearby URL requires a fresh location action.
 
-Search fixtures live in `src/catalog/`; they are invented examples, including dates relative to the demo clock. Featured organization and event IDs plus manual news/grant examples live in `src/catalog/homeContent.ts`; `src/catalog/selectHomeContent.ts` resolves them against the public fixture catalog. News/grant examples show source names without outbound links. There is no RSS feed or CMS. `src/search/` contains local filtering and approximate nearby distance logic. The predefined place list includes smaller cities and a Budapest district.
+Search fixtures live in `src/catalog/`; they are invented examples. `astro.config.mjs` freezes one reference timestamp per build for event fixtures, so rebuild when fixture content or dates change. Featured organization and event IDs plus manual news/grant examples live in `src/catalog/homeContent.ts`; `src/catalog/selectHomeContent.ts` resolves them against the validated fixture catalog. News/grant examples show source names without outbound links. There is no RSS feed or CMS. `src/search/` contains local filtering and approximate nearby distance logic. The predefined place list includes smaller cities and a Budapest district.
+
+Astro prerenders `/`, `/search`, every `/o/:slug` organization and `/e/:slug` event, and a 404 page. The home browse section links every fixture profile, including past events. Profiles and metadata work without JavaScript; query-specific results and Carbon search controls require it. A static snapshot can show stale no-JavaScript event grouping after a date change. The mock build is `noindex` and emits no sitemap or Event structured data for fictional entries. Absolute canonical metadata waits for a confirmed public site origin.
 
 ## Versions and changes
 
@@ -40,6 +44,6 @@ pnpm exec changeset version
 
 ## Current limits
 
-Organization and event records are pre-populated. There is no sign-in, editing, administration, event publishing, or payment flow. A future Supabase/PostgreSQL store, thin API, and Algolia search can replace `src/catalog/` loading and `src/search/` filtering when the product experience warrants them. They are not needed to run this prototype.
+Organization and event records are pre-populated. There is no sign-in, editing, administration, event publishing, or payment flow. Production Astro SSR through a public-read Worker and publication-filtered Supabase data, runtime sitemap and robots policy, origin/canonical metadata, Algolia indexing, and deployment remain proof-of-concept gates. They are not needed to run this prototype; see the provisional [ADR](../../docs/adr/0005-astro-public-mvp.md).
 
-The UI targets WCAG 2.2 AA. Automated tests cover several keyboard, small-screen, and accessibility checks; two manual screen-reader/browser journeys and user outcome studies are still required before making a conformance or success claim. See `specs/002-civic-hub-homepage/validation.md` from the repository root.
+The UI targets WCAG 2.2 AA. Automated tests cover several keyboard, small-screen, and accessibility checks; two manual screen-reader/browser journeys and user outcome studies are still required before making a conformance or success claim. See `specs/003-astro-public-mvp/validation.md` from the repository root.

@@ -1,15 +1,10 @@
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  plugins: [react()],
   test: { environment: 'jsdom', include: ['src/**/*.test.ts'] },
   css: {
     preprocessorOptions: {
-      scss: {
-        quietDeps: true,
-        silenceDeprecations: ['if-function'],
-      },
+      scss: { quietDeps: true, silenceDeprecations: ['if-function'] },
     },
   },
 });

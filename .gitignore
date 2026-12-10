@@ -9,6 +9,7 @@
 node_modules/
 .pnpm-store/
 dist/
+.astro/
 build/
 coverage/
 playwright-report/

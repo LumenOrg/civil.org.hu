@@ -16,4 +16,7 @@
   --portal-section-gap: 3.5rem;
   --portal-logo-size: 2.25rem;
   --portal-page-title-size: clamp(2.3rem, 5vw, 4rem);
+  --portal-card-min-width: 19rem;
+  --portal-card-gap: 1rem;
+  --portal-list-gap: .5rem;
 }
