@@ -63,16 +63,15 @@ specs/004-nextjs-vinext-migration/
 
 ```text
 apps/portal/
-├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   ├── not-found.tsx
-│   ├── search/
-│   │   └── page.tsx
-│   ├── o/[slug]/
-│   │   └── page.tsx
-│   └── e/[slug]/
-│       └── page.tsx
+├── pages/
+│   ├── _app.tsx
+│   ├── _document.tsx
+│   ├── index.tsx
+│   ├── 404.tsx
+│   ├── [...slug].tsx
+│   ├── search.tsx
+│   ├── o/[slug].tsx
+│   └── e/[slug].tsx
 ├── src/
 │   ├── catalog/
 │   ├── components/
@@ -91,7 +90,7 @@ docs/adr/
 wrangler.jsonc
 ```
 
-**Structure Decision**: Retain the pnpm workspace and replace only the `apps/portal` Astro shell and framework entry points. Adopt Next.js App Router in `apps/portal/app`, preserve the existing domain/catalog/search modules under `apps/portal/src`, and retain Vitest and Playwright tests with framework-coupled setup updated in place.
+**Structure Decision**: Retain the pnpm workspace and replace the `apps/portal` Astro shell and framework entry points with Next.js Pages Router. Preserve the existing domain/catalog/search modules under `apps/portal/src`, and retain Vitest and Playwright tests with framework-coupled setup updated in place.
 
 ## Post-Design Constitution Re-check
 

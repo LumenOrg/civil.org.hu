@@ -9,10 +9,12 @@
 node_modules/
 .pnpm-store/
 dist/
+.next/
 .astro/
 build/
 coverage/
 playwright-report/
 test-results/
 *.log
+*.tsbuildinfo
 .DS_Store

@@ -1,8 +1,11 @@
 {
-  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -10,7 +13,35 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["astro/client", "vite/client", "vitest/globals"]
+    "incremental": true,
+    "types": [
+      "vite/client",
+      "vitest/globals"
+    ],
+    "allowJs": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
-  "include": [".astro/types.d.ts", "src", "tests", "astro.config.mjs", "vitest.config.ts", "playwright.config.ts"]
+  "include": [
+    "pages",
+    ".next/types/**/*.ts",
+    ".vinext/types/**/*.ts",
+    "src",
+    "tests",
+    "next-env.d.ts",
+    "cloudflare.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "vite.config.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

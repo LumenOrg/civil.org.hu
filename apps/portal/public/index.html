@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A Lumen Civil Portál készülő online felület helyi civil szervezetek és közösségi kezdeményezések számára."
+    />
+    <link rel="canonical" href="https://civil.org.hu/" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Civil Portál</title>
+    <style>
+      :root {
+        --color-bg: #f8f5ee;
+        --color-surface: #fffdf8;
+        --color-surface-soft: #eaf2ed;
+        --color-text: #17251f;
+        --color-muted: #526159;
+        --color-accent: #176b4d;
+        --color-accent-dark: #0e4e37;
+        --color-border: #cad8d0;
+        --color-focus: #b34c16;
+        --max-width: 72rem;
+        --radius-sm: 0.5rem;
+        --radius-md: 1rem;
+        --radius-lg: 1.5rem;
+        --space-section: clamp(4rem, 9vw, 7.5rem);
+        --shadow: 0 1.25rem 3.75rem rgba(23, 49, 38, 0.09);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-size: 1rem;
+        line-height: 1.65;
+        text-rendering: optimizeLegibility;
+      }
+
+      a {
+        color: var(--color-accent-dark);
+        text-underline-offset: 0.2em;
+      }
+
+      a:hover {
+        text-decoration-thickness: 0.13em;
+      }
+
+      a:focus-visible {
+        outline: 3px solid var(--color-focus);
+        outline-offset: 4px;
+        border-radius: 0.2rem;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+
+      h1 {
+        max-width: 13ch;
+        margin-bottom: 1.5rem;
+        font-size: clamp(2.65rem, 7vw, 5.6rem);
+        font-weight: 760;
+      }
+
+      h2 {
+        margin-bottom: 1.25rem;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+      }
+
+      h3 {
+        margin-bottom: 0.75rem;
+        font-size: 1.25rem;
+      }
+
+      .container {
+        width: min(calc(100% - 2rem), var(--max-width));
+        margin-inline: auto;
+      }
+
+      .skip-link {
+        position: fixed;
+        z-index: 100;
+        top: 0.75rem;
+        left: 0.75rem;
+        padding: 0.7rem 1rem;
+        border-radius: var(--radius-sm);
+        background: var(--color-text);
+        color: white;
+        transform: translateY(-160%);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .site-header {
+        position: sticky;
+        z-index: 50;
+        top: 0;
+        padding-block: 1.15rem;
+        border-bottom: 1px solid rgba(23, 37, 31, 0.12);
+        background: rgba(248, 245, 238, 0.96);
+        backdrop-filter: blur(0.75rem);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--color-text);
+        font-weight: 750;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 2.25rem;
+        height: 2.25rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 0.38rem 0.7rem;
+        border: 1px solid var(--color-border);
+        border-radius: 999px;
+        background: var(--color-surface-soft);
+        color: var(--color-accent-dark);
+        font-size: 0.78rem;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      nav ul {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        gap: clamp(0.8rem, 3vw, 1.75rem);
+        list-style: none;
+      }
+
+      nav a {
+        color: var(--color-text);
+        font-size: 0.95rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-block: clamp(4.5rem, 10vw, 8.5rem);
+      }
+
+      .hero::after {
+        position: absolute;
+        z-index: -1;
+        top: 8%;
+        right: max(-10rem, -10vw);
+        width: clamp(15rem, 35vw, 31rem);
+        aspect-ratio: 1;
+        border: clamp(2rem, 5vw, 4.5rem) solid rgba(23, 107, 77, 0.08);
+        border-radius: 50% 50% 50% 20%;
+        content: "";
+        transform: rotate(12deg);
+      }
+
+      .hero-grid {
+        display: grid;
+        align-items: end;
+        gap: 3rem;
+        grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.75fr);
+      }
+
+      .eyebrow {
+        margin-bottom: 1.3rem;
+        color: var(--color-accent-dark);
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .lead {
+        max-width: 43rem;
+        margin-bottom: 2rem;
+        color: var(--color-muted);
+        font-size: clamp(1.12rem, 2vw, 1.35rem);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 3rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0.7rem 1.15rem;
+        border: 2px solid var(--color-accent);
+        border-radius: var(--radius-sm);
+        font-weight: 750;
+        text-decoration: none;
+      }
+
+      .button-primary {
+        background: var(--color-accent);
+        color: white;
+      }
+
+      .button-primary:hover {
+        border-color: var(--color-accent-dark);
+        background: var(--color-accent-dark);
+      }
+
+      .button-secondary {
+        background: transparent;
+        color: var(--color-accent-dark);
+      }
+
+      .button-secondary:hover {
+        background: var(--color-surface-soft);
+      }
+
+      .status-card {
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: rgba(255, 253, 248, 0.88);
+        box-shadow: var(--shadow);
+      }
+
+      .status-card dl {
+        margin: 1.15rem 0 0;
+      }
+
+      .status-card div + div {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .status-card dt {
+        margin-bottom: 0.15rem;
+        color: var(--color-muted);
+        font-size: 0.8rem;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .status-card dd {
+        margin: 0;
+        font-weight: 650;
+        line-height: 1.4;
+      }
+
+      .section {
+        padding-block: var(--space-section);
+        scroll-margin-top: 6rem;
+      }
+
+      .section-soft {
+        background: var(--color-surface-soft);
+      }
+
+      .section-heading {
+        max-width: 46rem;
+        margin-bottom: clamp(2.25rem, 5vw, 4rem);
+      }
+
+      .section-heading p,
+      .prose p {
+        color: var(--color-muted);
+        font-size: 1.1rem;
+      }
+
+      .prose {
+        max-width: 49rem;
+      }
+
+      .prose p:last-child,
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .card-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .card {
+        padding: clamp(1.4rem, 3vw, 2rem);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+      }
+
+      .card-number {
+        display: block;
+        margin-bottom: 1.8rem;
+        color: var(--color-accent);
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+
+      .card p {
+        color: var(--color-muted);
+      }
+
+      .feature-layout {
+        display: grid;
+        align-items: start;
+        gap: clamp(2rem, 7vw, 6rem);
+        grid-template-columns: minmax(14rem, 0.65fr) minmax(0, 1fr);
+      }
+
+      .feature-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .feature-list li {
+        display: grid;
+        padding-block: 1.1rem;
+        border-bottom: 1px solid var(--color-border);
+        gap: 0.9rem;
+        grid-template-columns: 1.6rem 1fr;
+        font-weight: 650;
+      }
+
+      .feature-list li:first-child {
+        border-top: 1px solid var(--color-border);
+      }
+
+      .check {
+        color: var(--color-accent);
+        font-weight: 900;
+      }
+
+      .pilot-box {
+        display: grid;
+        padding: clamp(2rem, 6vw, 4.5rem);
+        border-radius: var(--radius-lg);
+        background: var(--color-accent-dark);
+        color: white;
+        gap: clamp(2rem, 6vw, 5rem);
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      }
+
+      .pilot-box h2 {
+        margin-bottom: 0;
+      }
+
+      .pilot-box p {
+        color: #e3eee8;
+        font-size: 1.08rem;
+      }
+
+      .pilot-box p:last-child {
+        margin-bottom: 0;
+      }
+
+      .contact {
+        text-align: center;
+      }
+
+      .contact-inner {
+        max-width: 48rem;
+      }
+
+      .contact p {
+        margin: 0 auto 2rem;
+        color: var(--color-muted);
+        font-size: 1.15rem;
+      }
+
+      .contact-email {
+        font-size: clamp(1rem, 3.5vw, 1.35rem);
+      }
+
+      .site-footer {
+        padding-block: 2rem;
+        border-top: 1px solid var(--color-border);
+        color: var(--color-muted);
+        font-size: 0.92rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+      }
+
+      .footer-inner p {
+        margin: 0;
+      }
+
+      .footer-note {
+        margin-left: 0.55rem;
+      }
+
+      @media (max-width: 48rem) {
+        .section {
+          scroll-margin-top: 9rem;
+        }
+
+        .header-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        nav {
+          width: 100%;
+        }
+
+        nav ul {
+          justify-content: space-between;
+        }
+
+        .hero-grid,
+        .feature-layout,
+        .pilot-box {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-grid {
+          align-items: start;
+        }
+
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .footer-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .footer-note {
+          display: block;
+          margin: 0.2rem 0 0;
+        }
+      }
+
+      @media (max-width: 24rem) {
+        .brand .badge {
+          display: none;
+        }
+
+        nav ul {
+          gap: 0.5rem;
+        }
+
+        nav a {
+          font-size: 0.88rem;
+        }
+
+        .actions {
+          align-items: stretch;
+          flex-direction: column;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#tartalom">Ugrás a tartalomra</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="brand"
+          href="#kezdolap"
+          aria-label="Lumen Civil Portál - vissza az oldal tetejére"
+        >
+          <svg
+            class="brand-mark"
+            width="36"
+            height="36"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 600 600"
+            role="img"
+            aria-hidden="true"
+          >
+            <path
+              fill="#176b4d"
+              fill-opacity="1"
+              fill-rule="evenodd"
+              d="
+                M 300 52
+                H 300
+                C 436.97 52 548 163.03 548 300
+                V 300
+                C 548 436.97 436.97 548 300 548
+                H 151.2
+                C 96.41 548 52 503.59 52 448.8
+                V 300
+                C 52 163.03 163.03 52 300 52
+                Z
+
+                M 300 124
+                C 202.80 124 124 202.80 124 300
+                V 448.8
+                C 124 463.82 136.18 476 151.2 476
+                H 300
+                C 397.20 476 476 397.20 476 300
+                C 476 202.80 397.20 124 300 124
+                Z
+              "
+            />
+          </svg>
+
+          <span>Civil Portál</span>
+        </a>
+
+        <nav aria-label="Fő navigáció">
+          <ul>
+            <li><a href="#mi-ez">Mi ez?</a></li>
+            <li><a href="#kinek-szol">Kinek szól?</a></li>
+            <li><a href="#kapcsolat">Kapcsolat</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="tartalom">
+      <section class="hero" id="kezdolap" aria-labelledby="focim">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Helyi közösségek online tere</p>
+            <h1 id="focim">
+              Helyi civil szervezetek. Láthatóbban, egyszerűbben.
+            </h1>
+            <p class="lead">
+              A Lumen Civil Portál egy készülő online felület, amely segít a
+              helyi civil szervezeteknek bemutatkozni, híreket és eseményeket
+              megosztani, és könnyebben elérhetővé válni a közösség számára.
+            </p>
+            <div class="actions">
+              <a
+                class="button button-primary"
+                href="mailto:civilportal@lumenassociation.org?subject=%C3%89rdekel%20a%20Lumen%20Civil%20Port%C3%A1l"
+                >Érdekel a kezdeményezés</a
+              >
+              <a class="button button-secondary" href="#mi-ez"
+                >Többet szeretnék tudni</a
+              >
+            </div>
+          </div>
+
+          <aside class="status-card" aria-label="A projekt jelenlegi állapota">
+            <span class="badge">előkészítés alatt</span>
+            <dl>
+              <div>
+                <dt>Állapot</dt>
+                <dd>Előkészítés alatt</dd>
+              </div>
+              <div>
+                <dt>Első irány</dt>
+                <dd>Helyi civil szervezetek</dd>
+              </div>
+              <div>
+                <dt>Cél</dt>
+                <dd>Egyszerű, újrahasznosítható online jelenlét</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section
+        class="section section-soft"
+        id="mi-ez"
+        aria-labelledby="mi-ez-cim"
+      >
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Mi ez?</p>
+            <h2 id="mi-ez-cim">Egy közös felület a helyi civil életnek</h2>
+          </div>
+          <div class="prose">
+            <p>
+              A Civil Portál egy készülő, egyszerűen használható, modern online felület
+              helyi civil szervezetek számára. Olyan helyet szeretnénk
+              létrehozni, ahol a közösség egy helyen ismerheti meg a környék
+              kezdeményezéseit és programjait.
+            </p>
+            <p>
+              A cél, hogy a kisebb szervezetek is könnyen jelen lehessenek az
+              interneten akkor is, ha nincs saját honlapjuk vagy technikai
+              hátterük. Első lépésként bemutatkozási lehetőséget adunk, később
+              pedig az elfogadott szervezetek saját híreket, eseményeket és
+              beszámolókat is közzétehetnek.
+            </p>
+            <p>
+              A pilot helyi szinten, várhatóan a dél-alföldi térségben indul.
+              Hosszabb távon egy nyílt, újrahasznosítható és más térségekben is
+              alkalmazható modellt szeretnénk kialakítani.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="kinek-szol" aria-labelledby="kinek-szol-cim">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Kinek szól?</p>
+            <h2 id="kinek-szol-cim">Azoknak, akik helyben tesznek másokért</h2>
+            <p>
+              A portál különböző méretű és hátterű helyi szereplőknek adhat
+              egyszerű, átlátható megjelenési lehetőséget.
+            </p>
+          </div>
+
+          <div class="card-grid">
+            <article class="card">
+              <span class="card-number" aria-hidden="true">01</span>
+              <h3>Egyesületeknek és alapítványoknak</h3>
+              <p>
+                Bemutatkozási lehetőség azoknak a szervezeteknek, amelyek fontos
+                helyi ügyeken dolgoznak, de kevés erőforrásuk jut az online
+                jelenlétre.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card-number" aria-hidden="true">02</span>
+              <h3>Helyi közösségi kezdeményezéseknek</h3>
+              <p>
+                Informális csoportoknak és önkéntes közösségeknek, amelyek
+                programokat szerveznek, kapcsolatokat építenek vagy egy közös
+                célért dolgoznak.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card-number" aria-hidden="true">03</span>
+              <h3>Kulturális, oktatási és esélyegyenlőségi programoknak</h3>
+              <p>
+                Olyan kezdeményezéseknek, amelyek tudást, élményt és részvételi
+                lehetőséget visznek a helyi közösségekbe.
+              </p>
+            </article>
+            <article class="card">
+              <span class="card-number" aria-hidden="true">04</span>
+              <h3>Önkormányzati vagy térségi együttműködéseknek</h3>
+              <p>
+                Helyi partnereknek, amelyek civil szereplőkkel együttműködve
+                támogatják a közösségi ügyeket és a térségi kapcsolódást.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section section-soft"
+        id="funkciok"
+        aria-labelledby="funkciok-cim"
+      >
+        <div class="container feature-layout">
+          <div>
+            <p class="eyebrow">Tervezett funkciók</p>
+            <h2 id="funkciok-cim">Mit fog tudni?</h2>
+            <p>
+              A funkciókat a pilot tapasztalatai és a résztvevő szervezetek
+              valós igényei alapján pontosítjuk.
+            </p>
+          </div>
+          <ul class="feature-list">
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span>Szervezeti bemutatkozó oldal</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span>Hírek és beszámolók közzététele</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span>Események meghirdetése</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span>Szervezeti struktúrán alapuló, többszintű hozzáférés</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span>Saját tartalmak egyszerű kezelése</span>
+            </li>
+            <li>
+              <span class="check" aria-hidden="true">✓</span
+              ><span
+                >Akadálymentességi és használhatósági szempontok
+                figyelembevételével</span
+              >
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="pilot" aria-labelledby="pilot-cim">
+        <div class="container">
+          <div class="pilot-box">
+            <div>
+              <p class="eyebrow">Kicsiben indul, továbbadható marad</p>
+              <h2 id="pilot-cim">Helyi pilot</h2>
+            </div>
+            <div>
+              <p>
+                A kezdeményezés elsőként helyi, térségi pilotként indul. Nem egy
+                túlkomplikált rendszert építünk, hanem egy fenntartható, érthető
+                és könnyen átadható mintát.
+              </p>
+              <p>
+                A projekt nyitott a civil szervezetekkel, intézményekkel és
+                helyi partnerekkel való együttműködésre. A tapasztalatokat úgy
+                szeretnénk összegyűjteni, hogy később más térségek is
+                építhessenek rájuk.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section contact"
+        id="kapcsolat"
+        aria-labelledby="kapcsolat-cim"
+      >
+        <div class="container contact-inner">
+          <p class="eyebrow">Kapcsolat</p>
+          <h2 id="kapcsolat-cim">Kapcsolódnál vagy kérdeznél?</h2>
+          <p>
+            Ha civil szervezetként, partnerként vagy támogatóként érdekel a
+            Civil Portál, írj nekünk.
+          </p>
+          <a
+            class="button button-primary contact-email"
+            href="mailto:civilportal@lumenassociation.org"
+            >civilportal@lumenassociation.org</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          © 2026 Lumen Egyesület
+          <span class="footer-note"
+            >Közösségi célú digitális kezdeményezés.</span
+          >
+        </p>
+        <a href="https://lumenassociation.org">Lumen Egyesület honlapja</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
 import { Button, InlineLoading, InlineNotification, Tile } from '@carbon/react';
 import { SearchSentence } from './SearchSentence';

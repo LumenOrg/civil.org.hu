@@ -3,8 +3,12 @@
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "scripts": {
-    "deploy": "wrangler deploy",
-    "deploy:dry-run": "wrangler deploy --dry-run"
+    "dev": "pnpm --filter @civilportal/portal dev",
+    "build": "pnpm --filter @civilportal/portal build",
+    "test": "pnpm --filter @civilportal/portal test",
+    "test:e2e": "pnpm --filter @civilportal/portal test:e2e",
+    "deploy": "pnpm --filter @civilportal/portal deploy:vinext",
+    "deploy:dry-run": "pnpm --filter @civilportal/portal deploy:vinext -- --dry-run"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

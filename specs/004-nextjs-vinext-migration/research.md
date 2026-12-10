@@ -1,8 +1,8 @@
 # Phase 0 Research: Next.js Vinext Migration
 
-## Decision: Use Next.js App Router with vinext
+## Decision: Use Next.js Pages Router with vinext
 
-**Decision**: Build `apps/portal` as a Next.js App Router application and configure vinext for Cloudflare Workers deployment.
+**Decision**: Build `apps/portal` as a Next.js Pages Router application and configure vinext for Cloudflare Workers deployment.
 
 **Rationale**: Next.js provides the requested framework and route metadata model, while vinext reimplements the Next.js API surface on Vite and keeps existing App Router code usable in a Worker-compatible toolchain. It preserves static/profile rendering options and avoids a separate deployment framework.
 
@@ -51,6 +51,7 @@
 ## Cloudflare and vinext constraints
 
 - Run `npx vinext check` from `apps/portal` after the Next app exists, and review the compatibility dashboard before the architecture is treated as settled.
+- Recorded 2026-12-10: `npx vinext check` reports 100% compatible for the Pages Router implementation.
 - Keep server code free of Node-only APIs. Use Web APIs and Worker-compatible imports.
 - Use `cloudflare:workers` only if a binding is introduced by a later feature; this MVP does not require bindings.
 - Do not assume image optimization or unsupported Next APIs are available; preserve existing images or audit them during implementation.

@@ -1,0 +1,64 @@
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
+import { Tag } from '@carbon/react';
+import { staticCatalog } from '../../src/catalog/staticCatalog';
+import { locations } from '../../src/catalog/locations';
+import { topics } from '../../src/catalog/topics';
+import { formatEventDate } from '../../src/domain/event';
+import type { Event } from '../../src/domain/event';
+
+interface Props { event: Event | null }
+
+export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
+  const event = staticCatalog.events.find((item) => item.slug === params?.slug);
+  if (!event) {
+    res.statusCode = 404;
+    return { props: { event: null } };
+  }
+  return { props: { event } };
+};
+
+export default function EventPage({ event }: Props) {
+  if (!event) return (
+    <div className="page-shell">
+      <section className="state-box">
+        <p className="eyebrow">404</p>
+        <h1>Az oldal nem található</h1>
+        <p>Lehet, hogy az elérési cím hibás vagy a bemutató profil már nem elérhető.</p>
+        <a className="back-link" href="/">Vissza a Civil Portál kezdőlapjára</a>
+      </section>
+    </div>
+  );
+  const location = locations.find((item) => item.id === event.locationId);
+  const organizer = staticCatalog.organizations.find((item) => item.id === event.organizerId);
+  const coHosts = staticCatalog.organizations.filter((item) => event.coHostIds?.includes(item.id));
+  const contributors = staticCatalog.organizations.filter((item) => event.contributorIds?.includes(item.id));
+  const description = event.description ?? `${event.name} – ${formatEventDate(event.start)}. ${location?.label ?? 'Online esemény'}.`;
+  return (
+    <>
+      <Head>
+        <title>{event.name} – Civil Portál</title>
+        <meta name="description" content={description} />
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={`${event.name} – Civil Portál`} />
+        <meta property="og:description" content={description} />
+      </Head>
+      <div className="page-shell profile-page">
+        <a className="back-link" href="/search">← Vissza a kereséshez</a>
+        <header className="profile-header"><p className="eyebrow">Esemény · {location?.label ?? 'Online'}</p><h1>{event.name}</h1><p>{formatEventDate(event.start)}</p></header>
+        <div className="profile-grid-static">
+          <div>
+            {event.description && <section className="profile-section"><h2>Az eseményről</h2><p>{event.description}</p></section>}
+            <section className="profile-section"><h2>Témák</h2><ul className="topic-list">{event.topicIds.map((id) => <Tag as="li" type="green" size="sm" key={id}>{topics.find((topic) => topic.id === id)?.label}</Tag>)}</ul></section>
+          </div>
+          <aside>
+            <section className="profile-section"><h2>Mikor és hol?</h2><p>{formatEventDate(event.start)}</p><p>{location?.label ?? 'Online esemény'}</p></section>
+            {organizer && <section className="profile-section"><h2>Szervező</h2><p><a href={`/o/${organizer.slug}`}>{organizer.name}</a></p></section>}
+            {coHosts.length > 0 && <section className="profile-section"><h2>Társszervezők</h2><ul>{coHosts.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
+            {contributors.length > 0 && <section className="profile-section"><h2>Közreműködők</h2><ul>{contributors.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
+          </aside>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -82,3 +82,13 @@ For a running preview:
 - Confirm every public route contains `noindex, nofollow`.
 - Confirm no JavaScript or delayed hydration removes primary profile content and navigation.
 - Confirm every organization and event profile is reachable from the HTML browse surface.
+
+## Recorded Validation (2026-12-10)
+
+- `pnpm --filter @civilportal/portal test`: 29 unit tests passed across 10 test files.
+- `pnpm --filter @civilportal/portal test:e2e`: 23 Playwright browser tests passed.
+- `pnpm --filter @civilportal/portal build`: standard Next.js production build and vinext/Vite build completed.
+- `pnpm dlx vinext check`: 100% compatible, with 9 supported checks and no partial issues.
+- HTTP 200/404, direct profile HTML, no-JavaScript browse, metadata, accessibility, 320px layout, and Hungarian midnight checks passed in the local Next.js production preview.
+- Worker preview is blocked by vinext 1.4.8 at startup: it references missing `file:///bundle/__vinext_action_owner_manifest.js`.
+- Worker deploy dry-run was not claimable through the current `vinext-cloudflare` command because this CLI rejected `--dry-run`; no live deployment was attempted.

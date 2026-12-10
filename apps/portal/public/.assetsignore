@@ -1,0 +1,3 @@
+# Never publish local metadata accidentally placed in the asset directory.
+.assetsignore
+.*
