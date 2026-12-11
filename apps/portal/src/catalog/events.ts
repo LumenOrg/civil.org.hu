@@ -18,6 +18,12 @@ export function createEvents(referenceDate: Date): Event[] {
       coHostIds: ['org-tanulas'],
     },
     {
+      id: 'event-kertfesztival', slug: 'kozossegi-kert-fesztival', name: 'Közösségi kertfesztivál',
+      description: 'Kétnapos közösségi program a helyi kertekben.',
+      topicIds: ['environment', 'community'], start: '2026-12-20', end: '2026-12-21', allDay: true,
+      locationId: 'hu-cs-kistelek', online: false, organizerId: 'org-kertbaratok',
+    },
+    {
       id: 'event-tanulokor', slug: 'online-tanulokor', name: 'Online tanulókör',
       description: 'Közös beszélgetés a digitális tanulásról.',
       topicIds: ['education', 'accessibility'], start: start(10),

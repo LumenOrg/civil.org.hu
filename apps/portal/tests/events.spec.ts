@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { events } from '../src/catalog/events';
 import { millisecondsUntilNextHungarianDay } from '../src/domain/event';
 
@@ -31,6 +32,39 @@ test('organizer, co-hosts, and contributors are distinct', async ({ page, reques
   await expect(page.getByRole('heading', { name: 'Közreműködők' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Társszervezők' })).toHaveCount(0);
   expect((await request.get('/e/nincs-ilyen-esemeny')).status()).toBe(404);
+});
+
+test('future timed event exposes calendar choices and a valid iCalendar download', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-10T12:00:00.000Z') });
+  await page.goto('/e/kozossegi-kertnap');
+
+  const control = page.locator('add-to-calendar-button');
+  await expect(control).toBeVisible();
+  await expect(control).toHaveAttribute('name', 'Közösségi kertnap');
+  await expect(control).toHaveAttribute('start-date', '2026-12-24');
+  await expect(control).toHaveAttribute('start-time', '18:00');
+  await expect(control).toHaveAttribute('end-time', '19:00');
+  await expect(control).toHaveAttribute('time-zone', 'Europe/Budapest');
+  await expect(control).toHaveAttribute('location', 'Kistelek');
+
+  await control.getByRole('button', { name: 'Hozzáadás a naptárhoz' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Google' })).toBeVisible();
+  const iCalendar = page.getByRole('menuitem', { name: 'iCal fájl' });
+  await expect(iCalendar).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await iCalendar.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.ics$/);
+  const filePath = await download.path();
+  if (!filePath) throw new Error('Expected the iCalendar download to produce a file');
+  const calendarFile = await readFile(filePath, 'utf8');
+  const unfoldedCalendarFile = calendarFile.replace(/\r?\n[ \t]/g, '');
+  expect(unfoldedCalendarFile).toContain('SUMMARY:Közösségi kertnap');
+  expect(unfoldedCalendarFile).toContain('TZID=Europe/Budapest');
+  expect(unfoldedCalendarFile).toContain('DTSTART;TZID=Europe/Budapest:20261224T180000');
+  expect(unfoldedCalendarFile).toContain('Kistelek');
+  expect(unfoldedCalendarFile).toContain('Szervező: Kisteleki Kertbarát Kör');
 });
 
 test('event search changes at the Hungarian midnight while open', async ({ page }) => {

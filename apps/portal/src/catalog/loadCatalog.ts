@@ -1,5 +1,5 @@
 import type { Organization } from '../domain/organization';
-import type { Event } from '../domain/event';
+import { isValidEventEnd, isValidEventStart, type Event } from '../domain/event';
 import { locations } from './locations';
 import { topics } from './topics';
 
@@ -37,7 +37,8 @@ export function validateCatalog(catalog: Catalog): Catalog {
   for (const event of catalog.events) {
     if (!event.id || eventIds.has(event.id)) throw new Error('Duplicate or missing event ID');
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug) || eventSlugs.has(event.slug)) throw new Error('Invalid event slug');
-    if (!event.name.trim() || !Number.isFinite(Date.parse(event.start))) throw new Error('Invalid event name or date');
+    if (!event.name.trim() || !isValidEventStart(event)) throw new Error('Invalid event name or date');
+    if (!isValidEventEnd(event)) throw new Error('Invalid event end date');
     if (event.topicIds.length === 0 || event.topicIds.some((id) => !topicIds.has(id))) throw new Error('Invalid event topic');
     if (event.locationId && !locationIds.has(event.locationId)) throw new Error('Invalid event location');
     if (!event.online && !event.locationId) throw new Error('Physical event needs a location');

@@ -36,3 +36,19 @@ pnpm --filter @civilportal/portal build
 6. **No JavaScript**: Disable JavaScript and verify the event page's core details remain available with no broken calendar control.
 
 The Cloudflare Worker preview should also be attempted using the repository's existing preview procedure. If the known vinext action-owner manifest failure still blocks Miniflare startup, record it as an environment/framework blocker rather than treating a passing local Next.js test as Worker validation.
+
+## Validation record (2026-12-10)
+
+- `pnpm --filter @civilportal/portal test`: 44 tests passed in 13 files. The added all-day fixture exposed two organization-role tests that selected records by array position; those tests now select fixtures by ID.
+- `pnpm --filter @civilportal/portal typecheck`: passed.
+- `pnpm --filter @civilportal/portal exec vinext check`: 100% compatible, 10 supported checks, no reported issues.
+- `pnpm --filter @civilportal/portal test:e2e`: 29 browser tests passed against a local Next.js production preview built with `next build --webpack`. This includes timed and all-day `.ics` content, eligibility at Hungarian midnight, keyboard operation, axe audits, and 320 CSS pixel layout.
+- `pnpm --filter @civilportal/portal build`: blocked during its default Turbopack step. The Sass CSS loader could not bind a local port (`Operation not permitted`, `theme.scss.css`). The same error occurred when Playwright tried to start its default Turbopack build, including an elevated retry. `pnpm --filter @civilportal/portal exec next build --webpack` passed with Sass deprecation warnings from Carbon dependencies. `pnpm --filter @civilportal/portal build:vinext` also passed.
+- `pnpm --filter @civilportal/portal start:vinext -- --port 4174`: Worker preview failed at Miniflare startup with `Module not found: file:///bundle/__vinext_action_owner_manifest.js`, matching the previously documented vinext blocker. Worker HTTP routes could not be checked.
+- `pnpm --filter @civilportal/portal exec vinext-cloudflare deploy --dry-run`: passed; the command reported that no build or deployment was performed. No live deployment was attempted.
+- No lint script or lint configuration is present in `apps/portal/package.json`.
+
+### Manual acceptance still required
+
+- **T018 / SC-005**: Recruit 10 representative visitors. Give each a future event page and ask them to export it to a calendar without coaching. Time each attempt from page open to completed export; record device, success, elapsed seconds, and any obstacle. The target is at least 9 successful exports in under 60 seconds. Also record the screen reader/browser used, and the observed keyboard and spoken-label behavior at desktop and 320 CSS pixels. No participant or screen-reader result has been supplied yet.
+- **T019 / SC-008**: Import a downloaded timed and all-day `.ics` into Google Calendar. Record the calendar used, observed title, Budapest time or exact all-day span, location or online status, description, and any discrepancy. Automated `.ics` assertions passed, but no real Google Calendar import result has been supplied yet.
