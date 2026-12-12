@@ -18,7 +18,7 @@
 
 **Purpose**: Confirm the existing shared pill pattern before editing.
 
-- [ ] T001 Inspect `apps/portal/pages/e/[slug].tsx`, `apps/portal/pages/o/[slug].tsx`, `apps/portal/src/components/EventResultCard.tsx`, `apps/portal/src/components/OrganizationResultCard.tsx`, and `apps/portal/src/styles/app.css`; confirm all four surfaces still use the same Carbon `Tag` configuration inside `.topic-list` and identify any changed selector collision before proceeding.
+- [X] T001 Inspect `apps/portal/pages/e/[slug].tsx`, `apps/portal/pages/o/[slug].tsx`, `apps/portal/src/components/EventResultCard.tsx`, `apps/portal/src/components/OrganizationResultCard.tsx`, and `apps/portal/src/styles/app.css`; confirm all four surfaces still use the same Carbon `Tag` configuration inside `.topic-list` and identify any changed selector collision before proceeding.
 
 ---
 
@@ -38,11 +38,11 @@
 
 ### Tests for User Story 1
 
-- [ ] T002 [P] [US1] Add failing rendered-layout assertions in `apps/portal/tests/topic-pills-profiles.spec.ts` for adjacent pill top alignment and height, first-pill alignment with the section heading, one-pill layout, wrapping, and 320 CSS pixel overflow on event and organization profiles.
+- [X] T002 [P] [US1] Add failing rendered-layout assertions in `apps/portal/tests/topic-pills-profiles.spec.ts` for adjacent pill top alignment and height, first-pill alignment with the section heading, one-pill layout, wrapping, and 320 CSS pixel overflow on event and organization profiles.
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] In `apps/portal/src/styles/app.css`, scope ordinary profile-list indentation, later-item top margin, and list-item line height away from `.topic-list`; keep its existing Carbon `Tag` styling and preserve the label sources documented as `Event.topicIds` and `Organization.activityAreaIds` in `specs/006-align-topic-pills/data-model.md` without catalog or route edits.
+- [X] T003 [US1] In `apps/portal/src/styles/app.css`, scope ordinary profile-list indentation, later-item top margin, and list-item line height away from `.topic-list`; keep its existing Carbon `Tag` styling and preserve the label sources documented as `Event.topicIds` and `Organization.activityAreaIds` in `specs/006-align-topic-pills/data-model.md` without catalog or route edits.
 
 **Checkpoint**: The US1 browser assertions pass and ordinary profile lists still retain their intended spacing.
 
@@ -56,7 +56,7 @@
 
 ### Tests and verification for User Story 2
 
-- [ ] T004 [P] [US2] Add browser assertions in `apps/portal/tests/topic-pills-consistency.spec.ts` comparing event and organization result-card pills with profile pills, checking `<ul>/<li>` semantics and non-interactive labels, and confirming ordinary contact or participant list spacing remains intact.
+- [X] T004 [P] [US2] Add browser assertions in `apps/portal/tests/topic-pills-consistency.spec.ts` comparing event and organization result-card pills with profile pills, checking `<ul>/<li>` semantics and non-interactive labels, and confirming ordinary contact or participant list spacing remains intact.
 
 **Checkpoint**: The existing Carbon `Tag` usage is consistent on all four surfaces. If T004 exposes a markup difference, correct only the affected existing page or card file named in T001 before marking this story complete.
 
@@ -66,7 +66,7 @@
 
 **Purpose**: Confirm the small CSS correction against the public UI contract and record actual validation results.
 
-- [ ] T005 Run `pnpm --filter @civilportal/portal test`, `pnpm --filter @civilportal/portal test:e2e`, `pnpm --filter @civilportal/portal typecheck`, and `pnpm --filter @civilportal/portal build`; review desktop and 320 CSS pixel renderings and the changed-file diff, then record results or precise blockers in `specs/006-align-topic-pills/quickstart.md`.
+- [X] T005 Run `pnpm --filter @civilportal/portal test`, `pnpm --filter @civilportal/portal test:e2e`, `pnpm --filter @civilportal/portal typecheck`, and `pnpm --filter @civilportal/portal build`; review desktop and 320 CSS pixel renderings and the changed-file diff, then record results or precise blockers in `specs/006-align-topic-pills/quickstart.md`.
 
 ---
 

@@ -54,9 +54,9 @@ h1, h2, h3 { color: var(--portal-text); letter-spacing: -.03em; }
 .profile-header p { max-width: 45rem; line-height: 1.6; }
 .profile-section { background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: var(--portal-radius-md); padding: 1.5rem; margin-bottom: 1rem; }
 .profile-section h2 { font-size: 1.3rem; margin: 0 0 1rem; }
-.profile-section p, .profile-section li { line-height: 1.55; }
-.profile-section ul { padding-left: 1.2rem; }
-.profile-section li + li { margin-top: .4rem; }
+.profile-section p, .profile-section ul:not(.topic-list) li { line-height: 1.55; }
+.profile-section ul:not(.topic-list) { padding-left: 1.2rem; }
+.profile-section ul:not(.topic-list) li + li { margin-top: .4rem; }
 .disclosure { color: var(--portal-muted); font-size: .875rem; margin-top: 1rem; }
 .field-error { color: var(--portal-error); font-size: .85rem; margin: .4rem 0 0; }
 .static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--portal-card-min-width)), 1fr)); gap: var(--portal-card-gap); }

@@ -37,3 +37,13 @@ pnpm --filter @civilportal/portal build
 ```
 
 The browser suite should include focused geometry assertions for the reported offset and run against a production preview. Record any environment or framework build blocker separately from the rendered-layout result. No lint script is currently defined for the portal.
+
+## Validation on 2026-12-11
+
+- The new profile geometry test reproduced a 19.1875 CSS pixel first-pill offset before the CSS change. Both new browser files then passed: 10/10 tests against a local production preview.
+- Visual review of the event and organization topic sections at 1280 and 320 CSS pixels showed aligned pills and clean wrapping. The browser checks also confirmed no 320-pixel horizontal overflow and preserved ordinary contact/event list spacing.
+- `pnpm --filter @civilportal/portal test`: passed, 44/44 tests.
+- `pnpm --filter @civilportal/portal typecheck`: passed.
+- `pnpm --filter @civilportal/portal test:e2e`: 38/39 passed. `tests/calendar-accessibility.spec.ts` timed out waiting for `.atcb-icon-trigger`; it failed the same way when run alone. This calendar widget selector is outside the topic-pill change.
+- `pnpm --filter @civilportal/portal build`: blocked during Next Turbopack's CSS loader because its child process could not bind a local port (`Operation not permitted`, `theme.scss.css`). The equivalent Next build with `--webpack` passed, and `pnpm --filter @civilportal/portal build:vinext` passed separately.
+- No lint script is defined for the portal. `git diff --check` passed.
