@@ -1,5 +1,6 @@
 import type { Event } from './event';
 import { isValidEventEnd, isValidEventStart } from './event';
+import { EVENT_TIME_ZONE } from './timeZone';
 
 export interface CalendarEntry {
   name: string;
@@ -18,7 +19,7 @@ interface CalendarEntryDetails {
 }
 
 const eventTimeFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Budapest',
+  timeZone: EVENT_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
@@ -74,7 +75,7 @@ export function createCalendarEntry(event: Event, details: CalendarEntryDetails 
     startTime: start.time,
     endDate: end.date,
     endTime: end.time,
-    timeZone: 'Europe/Budapest',
+    timeZone: EVENT_TIME_ZONE,
     ...(location ? { location } : {}),
     ...(description ? { description } : {}),
   };

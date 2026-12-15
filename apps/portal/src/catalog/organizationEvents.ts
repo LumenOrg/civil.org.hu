@@ -3,7 +3,7 @@ import type { Event } from '../domain/event';
 
 export type OrganizationEvent = { event: Event; role: 'host' | 'co-host' };
 
-export function organizationEvents(organizationId: string, events: Event[], now: Date): { upcoming: OrganizationEvent[]; past: OrganizationEvent[] } {
+export function organizationEvents(organizationId: string, events: Event[], now: Date | string): { upcoming: OrganizationEvent[]; past: OrganizationEvent[] } {
   const selected = new Map<string, OrganizationEvent>();
   for (const event of events) {
     const role = event.organizerId === organizationId ? 'host' : event.coHostIds?.includes(organizationId) ? 'co-host' : null;
@@ -11,7 +11,7 @@ export function organizationEvents(organizationId: string, events: Event[], now:
     const previous = selected.get(event.id);
     if (!previous || (previous.role === 'co-host' && role === 'host')) selected.set(event.id, { event, role });
   }
-  const today = hungarianDateKey(now);
+  const today = typeof now === 'string' ? now : hungarianDateKey(now);
   const matching = [...selected.values()];
   return {
     upcoming: matching.filter(({ event }) => hungarianDateKey(new Date(event.start)) >= today).sort((a, b) => a.event.start.localeCompare(b.event.start)),

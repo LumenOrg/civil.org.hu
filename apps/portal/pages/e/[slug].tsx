@@ -7,21 +7,23 @@ import { locations } from '../../src/catalog/locations';
 import { topics } from '../../src/catalog/topics';
 import { formatEventSchedule } from '../../src/domain/event';
 import type { Event } from '../../src/domain/event';
+import { hungarianDateKey } from '../../src/domain/event';
 
 const CalendarExport = dynamic(() => import('../../src/components/CalendarExport'), { ssr: false });
 
-interface Props { event: Event | null }
+interface Props { event: Event | null; referenceDay: string }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
+  const referenceDay = hungarianDateKey(new Date());
   const event = staticCatalog.events.find((item) => item.slug === params?.slug);
   if (!event) {
     res.statusCode = 404;
-    return { props: { event: null } };
+    return { props: { event: null, referenceDay } };
   }
-  return { props: { event } };
+  return { props: { event, referenceDay } };
 };
 
-export default function EventPage({ event }: Props) {
+export default function EventPage({ event, referenceDay }: Props) {
   if (!event) return (
     <div className="page-shell">
       <section className="state-box">
@@ -60,7 +62,7 @@ export default function EventPage({ event }: Props) {
             {organizer && <section className="profile-section"><h2>Szervező</h2><p><a href={`/o/${organizer.slug}`}>{organizer.name}</a></p></section>}
             {coHosts.length > 0 && <section className="profile-section"><h2>Társszervezők</h2><ul>{coHosts.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
             {contributors.length > 0 && <section className="profile-section"><h2>Közreműködők</h2><ul>{contributors.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
-            <CalendarExport event={event} location={location?.label} organizer={organizer?.name} />
+            <CalendarExport event={event} location={location?.label} organizer={organizer?.name} referenceDay={referenceDay} />
           </aside>
         </div>
       </div>

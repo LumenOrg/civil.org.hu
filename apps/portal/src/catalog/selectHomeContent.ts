@@ -21,8 +21,8 @@ function uniqueReferences<T extends { id: string }>(ids: string[], items: T[]): 
   });
 }
 
-export function selectHomeContent(catalog: Catalog, content: HomeContent, now: Date) {
-  const today = hungarianDateKey(now);
+export function selectHomeContent(catalog: Catalog, content: HomeContent, now: Date | string) {
+  const today = typeof now === 'string' ? now : hungarianDateKey(now);
   const newsIds = new Set<string>();
   return {
     organizations: uniqueReferences(content.organizationIds, catalog.organizations).slice(0, 3),

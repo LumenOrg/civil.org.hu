@@ -93,6 +93,17 @@ test('featured and organization event sections reclassify at Hungarian midnight'
   await expect(page.locator('[data-upcoming-section]').getByRole('link', { name: events[0].name })).toHaveCount(0);
 });
 
+test('organization events move from upcoming to past on the open page', async ({ page }) => {
+  const start = new Date(events[0].start);
+  const midnight = start.getTime() + millisecondsUntilNextHungarianDay(start);
+  await page.clock.pauseAt(new Date(midnight - 1000));
+  await page.goto('/o/kisteleki-kertbarat-kor');
+  await expect(page.locator('[data-upcoming-section]').getByRole('link', { name: events[0].name })).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect(page.locator('[data-past-section]').getByRole('link', { name: events[0].name })).toBeVisible();
+  await expect(page.locator('[data-upcoming-section]').getByRole('link', { name: events[0].name })).toHaveCount(0);
+});
+
 test('nearby choice on home defers permission; results use memory only', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 46.472, longitude: 19.979 });

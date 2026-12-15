@@ -3,11 +3,12 @@
 import { formatEventDate } from '../domain/event';
 import { organizationEvents } from '../catalog/organizationEvents';
 import { staticCatalog } from '../catalog/staticCatalog';
-import { useHungarianDay } from '../hooks/useHungarianDay';
+import { useCalendarDay } from '../hooks/useCalendarDay';
+import { EVENT_TIME_ZONE } from '../domain/timeZone';
 
-export function OrganizationEventSections({ organizationId }: { organizationId: string }) {
-  const now = useHungarianDay();
-  const sections = organizationEvents(organizationId, staticCatalog.events, now);
+export function OrganizationEventSections({ organizationId, referenceDay }: { organizationId: string; referenceDay: string }) {
+  const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
+  const sections = organizationEvents(organizationId, staticCatalog.events, day);
 
   return (
     <>
@@ -16,7 +17,7 @@ export function OrganizationEventSections({ organizationId }: { organizationId: 
           <h2 id="upcoming-events-heading">Közelgő események</h2>
           <ul className="profile-event-list">
             {sections.upcoming.map(({ event, role }) => (
-              <li key={event.id} data-start={event.start}>
+              <li key={event.id}>
                 <a href={`/e/${event.slug}`}>{event.name}</a>
                 <span>{formatEventDate(event.start)} · {role === 'host' ? 'Rendező' : 'Társszervező'}</span>
               </li>
@@ -29,7 +30,7 @@ export function OrganizationEventSections({ organizationId }: { organizationId: 
           <h2 id="past-events-heading">Korábbi események</h2>
           <ul className="profile-event-list">
             {sections.past.map(({ event, role }) => (
-              <li key={event.id} data-start={event.start}>
+              <li key={event.id}>
                 <a href={`/e/${event.slug}`}>{event.name}</a>
                 <span>{formatEventDate(event.start)} · {role === 'host' ? 'Rendező' : 'Társszervező'}</span>
               </li>

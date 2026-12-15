@@ -4,7 +4,9 @@ import 'add-to-calendar-button/styles/date';
 import 'add-to-calendar-button';
 import type { Event } from '../domain/event';
 import { createCalendarEntry } from '../domain/calendar';
-import { useCalendarEligibility } from '../hooks/useCalendarEligibility';
+import { useCalendarDay } from '../hooks/useCalendarDay';
+import { isEventCalendarEligible } from '../domain/event';
+import { EVENT_TIME_ZONE } from '../domain/timeZone';
 
 interface CalendarButtonProps {
   ref?: Ref<HTMLElementTagNameMap['add-to-calendar-button']>;
@@ -37,11 +39,13 @@ interface Props {
   event: Event;
   location?: string;
   organizer?: string;
+  referenceDay: string;
 }
 
-export default function CalendarExport({ event, location, organizer }: Props) {
+export default function CalendarExport({ event, location, organizer, referenceDay }: Props) {
   const calendarButtonRef = useRef<HTMLElementTagNameMap['add-to-calendar-button']>(null);
-  const eligible = useCalendarEligibility(event);
+  const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
+  const eligible = isEventCalendarEligible(event, day);
   const entry = createCalendarEntry(event, { location, organizer });
 
   useEffect(() => {
