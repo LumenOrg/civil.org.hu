@@ -7,25 +7,49 @@ import { locations } from '../../src/catalog/locations';
 import { topics } from '../../src/catalog/topics';
 import { formatEventSchedule } from '../../src/domain/event';
 import type { Event } from '../../src/domain/event';
+import type { CalendarEvent } from '../../src/domain/calendar';
+import type { Organization } from '../../src/domain/organization';
 import { hungarianDateKey } from '../../src/domain/event';
 
 const CalendarExport = dynamic(() => import('../../src/components/CalendarExport'), { ssr: false });
 
-interface Props { event: Event; referenceDay: string }
+type PublicOrganizationLink = Pick<Organization, 'id' | 'slug' | 'name'>;
+
+interface Props {
+  event: CalendarEvent & Pick<Event, 'slug'>;
+  organizer: PublicOrganizationLink | null;
+  coHosts: PublicOrganizationLink[];
+  contributors: PublicOrganizationLink[];
+  locationLabel: string | null;
+  topicLabels: { id: string; label: string }[];
+  referenceDay: string;
+}
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
   const event = staticCatalog.events.find((item) => item.slug === params?.slug);
   if (!event) return { notFound: true };
-  return { props: { event, referenceDay: hungarianDateKey(new Date()) } };
+  const toLink = ({ id, slug, name }: Organization): PublicOrganizationLink => ({ id, slug, name });
+  const organizer = staticCatalog.organizations.find((item) => item.id === event.organizerId);
+  const { slug, name, description, start, end, allDay, online } = event;
+  return { props: {
+    event: {
+      slug, name, start, online,
+      ...(description !== undefined ? { description } : {}),
+      ...(end !== undefined ? { end } : {}),
+      ...(allDay !== undefined ? { allDay } : {}),
+    },
+    organizer: organizer ? toLink(organizer) : null,
+    coHosts: staticCatalog.organizations.filter((item) => event.coHostIds?.includes(item.id)).map(toLink),
+    contributors: staticCatalog.organizations.filter((item) => event.contributorIds?.includes(item.id)).map(toLink),
+    locationLabel: locations.find((item) => item.id === event.locationId)?.label ?? null,
+    topicLabels: event.topicIds.map((id) => ({ id, label: topics.find((topic) => topic.id === id)?.label ?? '' })),
+    referenceDay: hungarianDateKey(new Date()),
+  } };
 };
 
-export default function EventPage({ event, referenceDay }: Props) {
-  const location = locations.find((item) => item.id === event.locationId);
-  const organizer = staticCatalog.organizations.find((item) => item.id === event.organizerId);
-  const coHosts = staticCatalog.organizations.filter((item) => event.coHostIds?.includes(item.id));
-  const contributors = staticCatalog.organizations.filter((item) => event.contributorIds?.includes(item.id));
+export default function EventPage({ event, organizer, coHosts, contributors, locationLabel, topicLabels, referenceDay }: Props) {
   const eventSchedule = formatEventSchedule(event);
-  const description = event.description ?? `${event.name} – ${eventSchedule}. ${location?.label ?? 'Online esemény'}.`;
+  const description = event.description ?? `${event.name} – ${eventSchedule}. ${locationLabel ?? 'Online esemény'}.`;
   return (
     <>
       <Head>
@@ -37,18 +61,18 @@ export default function EventPage({ event, referenceDay }: Props) {
       </Head>
       <div className="page-shell profile-page">
         <a className="back-link" href="/search">← Vissza a kereséshez</a>
-        <header className="profile-header"><p className="eyebrow">Esemény · {location?.label ?? 'Online'}</p><h1>{event.name}</h1><p>{eventSchedule}</p></header>
+        <header className="profile-header"><p className="eyebrow">Esemény · {locationLabel ?? 'Online'}</p><h1>{event.name}</h1><p>{eventSchedule}</p></header>
         <div className="profile-grid-static">
           <div>
             {event.description && <section className="profile-section"><h2>Az eseményről</h2><p>{event.description}</p></section>}
-            <section className="profile-section"><h2>Témák</h2><ul className="topic-list">{event.topicIds.map((id) => <Tag as="li" type="green" size="sm" key={id}>{topics.find((topic) => topic.id === id)?.label}</Tag>)}</ul></section>
+            <section className="profile-section"><h2>Témák</h2><ul className="topic-list">{topicLabels.map(({ id, label }) => <Tag as="li" type="green" size="sm" key={id}>{label}</Tag>)}</ul></section>
           </div>
           <aside>
-            <section className="profile-section"><h2>Mikor és hol?</h2><p>{eventSchedule}</p><p>{location?.label ?? 'Online esemény'}</p></section>
+            <section className="profile-section"><h2>Mikor és hol?</h2><p>{eventSchedule}</p><p>{locationLabel ?? 'Online esemény'}</p></section>
             {organizer && <section className="profile-section"><h2>Szervező</h2><p><a href={`/o/${organizer.slug}`}>{organizer.name}</a></p></section>}
             {coHosts.length > 0 && <section className="profile-section"><h2>Társszervezők</h2><ul>{coHosts.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
             {contributors.length > 0 && <section className="profile-section"><h2>Közreműködők</h2><ul>{contributors.map((item) => <li key={item.id}><a href={`/o/${item.slug}`}>{item.name}</a></li>)}</ul></section>}
-            <CalendarExport event={event} location={location?.label} organizer={organizer?.name} referenceDay={referenceDay} />
+            <CalendarExport event={event} location={locationLabel ?? undefined} organizer={organizer?.name} referenceDay={referenceDay} />
           </aside>
         </div>
       </div>

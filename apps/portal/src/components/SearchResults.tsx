@@ -28,7 +28,7 @@ export function SearchResults({ status, catalog, results, events, contentType, h
     {status === 'ready' && isEvents && selectedCollectionLength && !hasUpcomingEvents && <Tile className="state-box" role="status"><h3>Nincs közelgő esemény</h3><p>Korábbi eseményeket a szervezetek profilján találsz.</p></Tile>}
     {status === 'ready' && selectedCollectionLength && (isEvents ? hasUpcomingEvents : true) && resultCount === 0 && <Tile className="state-box" role="status"><h3>Nincs találat</h3><p>Próbálj másik témát vagy helyet.</p><Button kind="tertiary" onClick={clearTopic}>Téma törlése</Button></Tile>}
     {status === 'ready' && catalog && resultCount > 0 && <>
-      <Grid fullWidth withRowGap className="result-grid">{isEvents ? events.map((event) => <Column key={event.id} sm={4} md={4} lg={5} xlg={5} max={5}><EventResultCard event={event} organizations={catalog.organizations} /></Column>) : results.map((organization) => <Column key={organization.id} sm={4} md={4} lg={5} xlg={5} max={5}><OrganizationResultCard organization={organization} /></Column>)}</Grid>
+      <Grid fullWidth withRowGap className="result-grid">{isEvents ? events.map((event) => <Column key={event.id} sm={4} md={4} lg={5} xlg={5} max={5}><EventResultCard event={event} organizerName={catalog.organizations.find((item) => item.id === event.organizerId)?.name} /></Column>) : results.map((organization) => <Column key={organization.id} sm={4} md={4} lg={5} xlg={5} max={5}><OrganizationResultCard organization={organization} /></Column>)}</Grid>
       <p className="disclosure">A pontos névegyezés kerül előre, utána a találatok név szerinti sorrendben jelennek meg. Fizetett kiemelés nincs.</p>
     </>}
   </section>;

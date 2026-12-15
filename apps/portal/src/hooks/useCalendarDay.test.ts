@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrganizationEventSections } from '../components/OrganizationEventSections';
+import { events } from '../catalog/events';
 import { useCalendarDay } from './useCalendarDay';
 
 describe('useCalendarDay', () => {
@@ -26,7 +27,7 @@ describe('useCalendarDay', () => {
   it('renders the same snapshot on server and initial client render, then reconciles stale HTML', async () => {
     vi.setSystemTime(new Date('2026-12-24T22:59:00Z'));
     const view = createElement(OrganizationEventSections, {
-      organizationId: 'org-kertbaratok', referenceDay: '2026-12-24',
+      organizationId: 'org-kertbaratok', events: events.filter((event) => event.organizerId === 'org-kertbaratok'), referenceDay: '2026-12-24',
     });
     const html = renderToString(view);
     expect(html).toContain('Közelgő események');

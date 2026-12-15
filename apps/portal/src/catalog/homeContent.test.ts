@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEvents } from './events';
 import { organizations } from './organizations';
-import { selectHomeContent } from './selectHomeContent';
+import { selectFeaturedEventCandidates, selectFeaturedEvents, selectHomeContent } from './selectHomeContent';
 import type { HomeContent } from './homeContent';
 
 const content: HomeContent = {
@@ -23,6 +23,13 @@ describe('home editorial selection', () => {
     const selected = selectHomeContent({ organizations, events }, content, day);
     expect(selected.events.map((item) => item.id)).toEqual(['event-kertnap', 'event-tanulokor', 'event-seta']);
     expect(selectHomeContent({ organizations, events }, content, new Date('2026-11-02T00:01:00+01:00')).events.map((item) => item.id)).not.toContain('event-kertnap');
+  });
+  it('retains later curated candidates so the next event appears after a day change', () => {
+    const events = createEvents(new Date('2026-11-01T10:00:00+01:00'));
+    const candidates = selectFeaturedEventCandidates(events, content.eventIds);
+    expect(candidates.map((event) => event.id)).toEqual(['event-tavasz', 'event-alkoto', 'event-kertnap', 'event-tanulokor', 'event-seta']);
+    expect(selectFeaturedEvents(candidates, '2026-11-01').map((event) => event.id)).toEqual(['event-tanulokor', 'event-kertnap', 'event-seta']);
+    expect(selectFeaturedEvents(candidates, '2026-11-16').map((event) => event.id)).toEqual(['event-seta', 'event-alkoto']);
   });
   it('keeps only valid, unique, attributed news with a three item cap', () => {
     const selected = selectHomeContent({ organizations: [], events: [] }, { ...content, news: [content.news[0], content.news[0], { ...content.news[0], id: 'bad', source: ' ' }] }, new Date());

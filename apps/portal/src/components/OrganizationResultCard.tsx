@@ -3,7 +3,7 @@ import type { Organization } from '../domain/organization';
 import { locations } from '../catalog/locations';
 import { topics } from '../catalog/topics';
 
-export function OrganizationResultCard({ organization }: { organization: Organization }) {
+export function OrganizationResultCard({ organization }: { organization: Pick<Organization, 'slug' | 'name' | 'summary' | 'activityAreaIds' | 'locationId'> }) {
   const location = locations.find((item) => item.id === organization.locationId);
   return (
     <Tile className="result-card" role="article">

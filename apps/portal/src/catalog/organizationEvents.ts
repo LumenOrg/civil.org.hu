@@ -1,9 +1,10 @@
 import { hungarianDateKey } from '../domain/event';
 import type { Event } from '../domain/event';
 
-export type OrganizationEvent = { event: Event; role: 'host' | 'co-host' };
+export type OrganizationEventListing = Pick<Event, 'id' | 'slug' | 'name' | 'start' | 'organizerId' | 'coHostIds'>;
+export type OrganizationEvent = { event: OrganizationEventListing; role: 'host' | 'co-host' };
 
-export function organizationEvents(organizationId: string, events: Event[], now: Date | string): { upcoming: OrganizationEvent[]; past: OrganizationEvent[] } {
+export function organizationEvents(organizationId: string, events: OrganizationEventListing[], now: Date | string): { upcoming: OrganizationEvent[]; past: OrganizationEvent[] } {
   const selected = new Map<string, OrganizationEvent>();
   for (const event of events) {
     const role = event.organizerId === organizationId ? 'host' : event.coHostIds?.includes(organizationId) ? 'co-host' : null;
