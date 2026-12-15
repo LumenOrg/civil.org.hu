@@ -11,5 +11,6 @@ export default defineConfig({
       : 'pnpm exec next build --webpack && pnpm exec next start --hostname 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
+    env: { ISR_PROBE_TOKEN: 'local-playwright-isr-probe' },
   },
 });

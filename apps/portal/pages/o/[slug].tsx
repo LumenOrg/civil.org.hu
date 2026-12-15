@@ -1,4 +1,4 @@
-import type { GetServerSideProps } from 'next';
+import type { GetStaticPaths, GetStaticProps } from 'next';
 import Head from 'next/head';
 import { Tag } from '@carbon/react';
 import { staticCatalog } from '../../src/catalog/staticCatalog';
@@ -8,6 +8,7 @@ import { OrganizationEventSections } from '../../src/components/OrganizationEven
 import type { Organization } from '../../src/domain/organization';
 import { hungarianDateKey } from '../../src/domain/event';
 import { organizationEvents, type OrganizationEventListing } from '../../src/catalog/organizationEvents';
+import { recordOrganizationWork } from '../../src/testing/isrProbe';
 
 interface Props {
   organization: Pick<Organization, 'id' | 'name' | 'summary' | 'mission' | 'contact'>;
@@ -17,9 +18,13 @@ interface Props {
   referenceDay: string;
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
-  const organization = staticCatalog.organizations.find((item) => item.slug === params?.slug);
-  if (!organization) return { notFound: true };
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: 'blocking' });
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const slug = typeof params?.slug === 'string' ? params.slug : '';
+  const organization = staticCatalog.organizations.find((item) => item.slug === slug);
+  if (!organization) return { notFound: true, revalidate: 60 };
+  recordOrganizationWork(organization.id, 'loads');
   const referenceDay = hungarianDateKey(new Date());
   const sections = organizationEvents(organization.id, staticCatalog.events, referenceDay);
   const events = [...sections.upcoming, ...sections.past].map(({ event }) => ({
@@ -32,10 +37,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) 
     events, referenceDay,
     locationLabel: locations.find((item) => item.id === organization.locationId)?.label ?? '',
     topicLabels: organization.activityAreaIds.map((id) => ({ id, label: topics.find((topic) => topic.id === id)?.label ?? '' })),
-  } };
+  }, revalidate: process.env.ISR_PROBE_TOKEN ? 2 : 3600 };
 };
 
 export default function OrganizationPage({ organization, events, locationLabel, topicLabels, referenceDay }: Props) {
+  recordOrganizationWork(organization.id, 'renders');
   return (
     <>
       <Head>

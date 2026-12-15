@@ -13,6 +13,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      VINEXT_KV_CACHE: bindings.kv(),
+      ...(process.env.ISR_PROBE_TOKEN ? { ISR_PROBE_TOKEN: bindings.text(process.env.ISR_PROBE_TOKEN) } : {}),
     },
   }),
 });
