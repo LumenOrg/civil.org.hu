@@ -49,44 +49,40 @@ export default function CalendarExport({ event, location, organizer, referenceDa
   const entry = createCalendarEntry(event, { location, organizer });
 
   useEffect(() => {
-    const calendarButton = calendarButtonRef.current;
-    if (!calendarButton) return;
+    const button = calendarButtonRef.current;
+    if (!button) return;
 
     let keyboardActivation = false;
-    const buttonId = () => calendarButton.getAttribute('atcb-button-id');
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      const id = buttonId();
-      if (!id) return;
-      keyboardActivation = event.composedPath().some((target) => (
-        target === calendarButton
-        || target instanceof HTMLElement && target.getAttribute('atcb-button-id') === id
-      ));
-    };
-    const handlePointerDown = () => {
+    let focusTimer: number | undefined;
+    const onPointerDown = () => {
       keyboardActivation = false;
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      keyboardActivation = true;
+      document.addEventListener('pointerdown', onPointerDown, true);
     };
     const observer = new MutationObserver(() => {
-      const id = buttonId();
-      if (!keyboardActivation || !id || !calendarButton.isConnected) return;
-      if (document.getElementById(`${id}-modal-host`)) return;
+      const lastEvent = button.getAttribute('atcb-last-event');
+      if (!lastEvent?.startsWith('success:') && !lastEvent?.startsWith('closeList:')) return;
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      if (!keyboardActivation) return;
 
       keyboardActivation = false;
-      window.setTimeout(() => {
-        calendarButton.shadowRoot
-          ?.querySelector<HTMLButtonElement>('[part="atcb-button"]')
-          ?.focus({ preventScroll: true });
+      // The component closes its modal on the next task after a calendar choice.
+      focusTimer = window.setTimeout(() => {
+        if (button.isConnected) button.focus({ preventScroll: true });
       });
     });
 
-    document.addEventListener('keydown', handleKeyDown, true);
-    document.addEventListener('pointerdown', handlePointerDown, true);
-    observer.observe(document.body, { childList: true, subtree: true });
-
+    button.addEventListener('keydown', onKeyDown, true);
+    observer.observe(button, { attributes: true, attributeFilter: ['atcb-last-event'] });
     return () => {
-      document.removeEventListener('keydown', handleKeyDown, true);
-      document.removeEventListener('pointerdown', handlePointerDown, true);
+      button.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('pointerdown', onPointerDown, true);
       observer.disconnect();
+      window.clearTimeout(focusTimer);
     };
   }, []);
 

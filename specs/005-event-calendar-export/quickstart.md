@@ -35,7 +35,7 @@ pnpm --filter @civilportal/portal build
 5. **Keyboard/mobile**: Operate the control and calendar choices without a pointer, verify visible focus and sensible focus return, and check layout at 320 CSS pixels.
 6. **No JavaScript**: Disable JavaScript and verify the event page's core details remain available with no broken calendar control.
 
-The Cloudflare Worker preview should also be attempted using the repository's existing preview procedure. If the known vinext action-owner manifest failure still blocks Miniflare startup, record it as an environment/framework blocker rather than treating a passing local Next.js test as Worker validation.
+Run the browser suite against the local Cloudflare Worker preview with `PORTAL_PREVIEW=worker pnpm --filter @civilportal/portal test:e2e`. The default command uses the native Next.js production preview. These local checks do not constitute a live deployment or manual assistive-technology validation.
 
 ## Validation record (2026-12-10)
 
@@ -52,3 +52,10 @@ The Cloudflare Worker preview should also be attempted using the repository's ex
 
 - **T018 / SC-005**: Recruit 10 representative visitors. Give each a future event page and ask them to export it to a calendar without coaching. Time each attempt from page open to completed export; record device, success, elapsed seconds, and any obstacle. The target is at least 9 successful exports in under 60 seconds. Also record the screen reader/browser used, and the observed keyboard and spoken-label behavior at desktop and 320 CSS pixels. No participant or screen-reader result has been supplied yet.
 - **T019 / SC-008**: Import a downloaded timed and all-day `.ics` into Google Calendar. Record the calendar used, observed title, Budapest time or exact all-day span, location or online status, description, and any discrepancy. Automated `.ics` assertions passed, but no real Google Calendar import result has been supplied yet.
+
+## Calendar accessibility follow-up (2026-12-15)
+
+- The installed `add-to-calendar-button` date style does not render the `.atcb-icon-trigger` selector used by the earlier test. Visual inspection and semantic browser checks found the trigger and menu visible, within a 320 CSS pixel viewport, with no horizontal overflow. The updated test also verifies 44 CSS pixel minimum control heights, Hungarian labels, keyboard operation, and axe audits.
+- Removing the focus workaround exposed a real defect: focus fell back to the page body after a keyboard-initiated iCalendar download. The scoped workaround now observes the component's [documented `atcb-last-event` attribute](https://add-to-calendar-button.com/advanced-use) and focuses its host after keyboard-driven close or export; the test verifies focus after Escape and after download.
+- `pnpm --filter @civilportal/portal test:e2e`: 40 browser tests passed against the native Next.js production preview. `PORTAL_PREVIEW=worker pnpm --filter @civilportal/portal test:e2e`: 40 passed against the local Cloudflare Worker preview. Both commands built their respective production bundles before testing.
+- `pnpm --filter @civilportal/portal typecheck`: passed. `pnpm --filter @civilportal/portal test`: 49 tests passed in 15 files. Live deployment, manual screen-reader testing, and real calendar import remain unverified.
