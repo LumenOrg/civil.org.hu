@@ -4,9 +4,7 @@ This is a validation guide for the **future implementation**. The app still has 
 
 ## 0. Capability gate before application edits
 
-Use an isolated Pages Router probe, not the portal, with the installed vinext 1.4.8, `@vinext/cloudflare` 1.5.1, and self-contained Response Store. Count build-time and first-request `getStaticProps`/page render calls for a no-revalidate static shell. Verify the generated build actually contains the shell and the deployed Worker serves it without a first-request render. The 2026-12-15 temp probe **failed this strict requirement**: build labeled `/search` static but generated no HTML; the first local workerd request ran one load and render. Native Next.js build-time generation does not establish Worker delivery. Find a documented native solution or stop and request a maintainer decision; warming is not a build-time proof.
-
-Use the same isolated probe for positive/negative on-demand entries, short interval expiration, stale delivery, failure, concurrency, HTML/JSON, query identities, and `res.revalidate()`. The last call's successful HTTP result is not proof of page invalidation. Do not add a publishing endpoint to the portal for this probe.
+**G1 passed for beginning the application vertical slice.** Reuse the completed minimal KV-only versus Response Store workerd comparison and the isolated actual-portal KV build/start/search/404/build-version check in [capability-record.md](./capability-record.md) and [research.md](./research.md). The maintainer approved first-request static search generation with persistent reuse and the native generic 404's lightweight request-time render exception. Do not repeat equivalent adapter or 404 probes. The real organization and event routes have not yet been converted; V1/V2 must prove their actual cache behavior with independent page-load and render counts before broader migration or feature completion.
 
 ## 1. Prerequisites and clean build
 
@@ -24,7 +22,7 @@ Expected after implementation: typecheck passes; native Next.js Webpack and vine
 
 ## 2. Route policy and native/Worker regression
 
-A route-policy automated check must fail if any existing public page unexpectedly exports `getServerSideProps` or `getInitialProps`, lacks a documented policy, or silently changes to a dynamic response. The expected route table is in `plan.md`; both detail pages should use empty `getStaticPaths` with blocking fallback, not an exhaustive fixture list.
+A route-policy automated check must fail if any existing public page unexpectedly exports `getServerSideProps` or `getInitialProps` outside the documented native generic 404 exception, lacks a documented policy, or silently changes to a dynamic response. The expected route table is in `plan.md`; both detail pages should use empty `getStaticPaths` with blocking fallback, not an exhaustive fixture list.
 
 ```sh
 pnpm --filter @civilportal/portal test
@@ -60,18 +58,18 @@ Use a dedicated local test harness with 2-second revalidation values and a contr
 | Time passes beyond 2-second freshness | Document whether stale response is returned, when regeneration runs, and when new HTML and navigation JSON replace old content. No production-length wait. |
 | Regeneration fails, then recovers | Record last-good stale response or error according to actual platform policy; no partial/private content and a later successful retry. |
 | Concurrent initial and expired requests | Correct status/content for all; count duplicated work and report coordination scope. No exactly-once assertion. |
-| Unknown slug repeated, then made eligible in one build version | First 404, repeated 404 within negative interval, then 200 within the documented bound or after a supported invalidation. |
-| Identical route with varied query parameters | Same public content and no user state. Record separate cache keys/misses currently observed with Response Store rather than claiming deduplication. |
+| Unknown slug repeated, then made eligible in one build version | First 404, repeated 404 within negative interval, then 200 after a post-interval request triggers successful regeneration or after supported invalidation; record observed staleness without claiming a hard bound. |
+| Identical route with varied query parameters | Same public content and no user state. Verify native KV-only reuses the query-equivalent shell without extra page work or user state. |
 | HTML followed by `/_next/data/<build-id>/...json`, and reverse | Correct status/props; after regeneration both representations converge on the intended content revision. |
 | Worker restart/instance replacement | Check whether a valid persisted response avoids loader/render after replacement; distinguish retained local simulation state from remote durable storage. |
-| New build/version | Verify cold namespace, new asset URLs, and absence of old-version content under new routes; record old R2 retention as an operational issue. |
+| New build/version | Verify cold namespace, new asset URLs, and absence of old-version content under new routes; record selected-store retention and version isolation. |
 | Static asset request | Identify direct delivery without page render and, where observable, without application Worker invocation. |
 
-Use official Response Store protocol diagnostics and `CF-Cache-Status` only if they are available at the selected layer; the adapter may consume internal headers. If they are absent, use supported local diagnostics or test-only instrumentation and mark unobservable distinctions unverified. Read the installed Response Store README and [Cloudflare Workers Cache documentation](https://developers.cloudflare.com/workers/cache/) before interpreting a `HIT` header. A regional edge hit and persistent backing-store hit are different events.
+Use the selected native KV adapter's supported cache diagnostics and narrow test-only counters. A `HIT` header alone is not evidence that page rendering and loading were skipped; measure those counts. Distinguish Worker invocation from page work. KV regional read caching and persistent backing cannot be globally characterized by a single local workerd process.
 
 ## 4. Invalidation and publication readiness
 
-In the isolated harness, exercise a Pages Router `res.revalidate()` call and compare **subsequent visitor HTML and navigation JSON**, not only the API response. The installed [vinext guide](https://vinext.dev/docs/guides/caching#which-pages-router-pages-are-cached) says it does not invalidate Response Store page responses. Record that limitation and do not claim a production publication flow. No live publish, unpublish, delete, suspend, or search-index synchronization exists in the fixture app.
+The isolated probe already exercised Pages Router `res.revalidate()` against subsequent visitor responses: KV-only refreshed locally; Response Store did not invalidate its visitor entry. Do not add a portal publishing endpoint merely to repeat this probe. KV eventual consistency means this local result is not a production publication guarantee.
 
 A later authorized production publication proof must demonstrate targeted clearing of detail, homepage, related organization, and any listing/search/sitemap projections; prompt removal on unpublish/suspend/delete; negative-entry handling; and retry/reconciliation after failed invalidation. If those tests cannot pass, the production publication gate remains open regardless of fixture ISR results.
 
@@ -79,4 +77,4 @@ A later authorized production publication proof must demonstrate targeted cleari
 
 After implementation, inspect `.next/build-manifest.json`, vinext's Vite asset manifest, static import graphs, and representative `__NEXT_DATA__.props.pageProps` in both production previews. Compare the four route families with the raw/gzip initial-JavaScript and prop-byte figures in the final pre-ISR baseline. Complete catalog IDs must remain confined to search's async catalog chunks and absent from profile client graphs. Record differences; the baseline figures are samples, not fixed limits.
 
-The local workerd preview may demonstrate response lifecycle with simulated R2/DO. It cannot certify remote regional edge misses, cross-instance persistence, deployed version metadata, multi-region concurrency, purge propagation, or billed usage. After **separate authorization** for a test deployment, repeat the lifecycle and collect Worker invocation, edge/cache, backing-store, render/load, and cost evidence there. Do not deploy or provision as part of this plan. The implementation report must label each acceptance result local, remote, or unverified and keep the production publication gate explicit.
+The local workerd preview may demonstrate response lifecycle with simulated KV storage. It cannot certify remote KV propagation, cross-instance persistence, deployed version behavior, multi-region concurrency, invalidation propagation, or billed usage. After **separate authorization** for a test deployment, repeat the lifecycle and collect Worker invocation, edge/cache, backing-store, render/load, and cost evidence there. Do not deploy or provision as part of this plan. The implementation report must label each acceptance result local, remote, or unverified and keep the production publication gate explicit.
