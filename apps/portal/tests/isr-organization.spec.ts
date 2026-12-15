@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { fixtureReferenceIso } from '../src/catalog/events';
 
 const slug = 'angyalfoldi-kulturter';
 const path = `/o/${slug}`;
@@ -77,6 +78,7 @@ test('organization ISR generates once, reuses, regenerates, and serves navigatio
   expect(await counts(request)).toEqual({ loads: 2, renders: 2 });
 
   const pageErrors: Error[] = [];
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/');
   await page.getByRole('link', { name: 'Angyalföldi Kultúrtér' }).click();
