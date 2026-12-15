@@ -1,12 +1,18 @@
 <!--
 Sync Impact Report (temporary review note; remove before committing)
-- Version change: 1.2.0 -> 1.3.0 (new static-first rendering principle).
-- Modified principles: none; principles I-VII retain their existing obligations.
-- Added principles: VIII. Static-First Rendering.
+- Version change: 1.3.0 -> 1.4.0 (materially expanded architecture and verification rules).
+- Reason: make public rendering deterministic, limit client payloads, and require target-runtime
+  evidence while aligning the current public stack with accepted ADR-0006.
+- Modified principles: IV. Narrow, Sustainable Architecture; V. Reproducible, Evidence-Led
+  Delivery; VIII. Static-First Rendering. No principles were renamed or removed.
+- Added principles: none.
 - Added sections: none.
 - Removed sections: none.
-- Modified sections: none.
-- Follow-up TODOs: none.
+- Modified sections: Product and Architecture Constraints (historical note and current stack).
+- Affected artifact review: docs/adr/0006-nextjs-vinext-migration.md accepts Pages Router
+  through vinext; specs/004-nextjs-vinext-migration/plan.md retains older App Router wording.
+  Its Worker production validation tasks T069 and T071 remain open.
+- Follow-up TODOs: none in this constitution; existing production proof-of-concept gates remain open.
 -->
 # Civil Portal Constitution
 
@@ -48,6 +54,9 @@ and a dedicated administration SPA. Additions such as visitor accounts, posts, r
 and mandatory moderation MUST require a separate scope decision. The architecture MUST
 keep canonical records separate from rebuildable search and cache projections, and MUST
 support a national location model while pilot outreach focuses on the Kistelek district.
+Client-side components and serialized page payloads MUST receive only the public data
+required for their functionality. Canonical data collections MUST NOT be included wholesale
+in client bundles without an explicit, justified requirement.
 Choose mature infrastructure and small domain-specific modules; a new dependency, service,
 or abstraction MUST have a concrete benefit and an understood maintenance cost. This keeps
 the service viable for a small nonprofit and future open-source use.
@@ -62,6 +71,9 @@ the provider permits; any manual setup MUST be documented. Changes MUST include 
 for the risks they introduce and a truthful account of checks actually run. Pilot
 decisions SHOULD use audience discovery and administrator self-service evidence, with
 content volume treated as an operational indicator.
+Production runtime compatibility and caching claims MUST be supported by verification in
+the actual target runtime or a production-equivalent environment. Native Next.js validation
+alone is insufficient evidence of vinext and Cloudflare Workers compatibility.
 
 ### VI. Carbon-First UI Implementation
 
@@ -90,6 +102,9 @@ reason for a choice without creating a second project manual.
 
 - All public routes MUST be statically rendered or use Incremental Static Regeneration by
   default.
+- Public page rendering MUST be deterministic for a given input snapshot. Time-dependent and
+  environment-dependent behavior MUST NOT cause inconsistent server-rendered HTML and initial
+  client rendering.
 - Per-request server-side rendering MUST be explicitly opted into and justified by a
   functional requirement.
 - Rendered public responses MUST be persisted using a platform-supported response cache.
@@ -114,12 +129,15 @@ request-specific behavior explicit.
   links and organization archives but are excluded from default upcoming results.
 - The administration product is a dedicated SPA for organization admins and superadmins.
   One organization per admin is an MVP workflow limit, not a permanent data-model rule.
-- The 2026-10-27 architecture note prefers a purpose-built application with Astro public
+- The 2026-10-27 architecture note proposed a purpose-built application with Astro public
   pages, a React and TypeScript admin SPA, a narrow Cloudflare Worker API, Supabase Auth
-  and PostgreSQL, and separate public and private media in R2. Algolia and Quill are
-  candidates subject to proof of concept. These preferences MUST NOT be treated as
-  validated implementation choices until their security, accessibility, deployment,
-  operational, and cost assumptions are tested.
+  and PostgreSQL, and separate public and private media in R2; Algolia and Quill were
+  candidates. Accepted [ADR-0006](../../docs/adr/0006-nextjs-vinext-migration.md) supersedes
+  the Astro public shell with Next.js Pages Router through vinext on Cloudflare Workers. The
+  remaining technology preferences and candidates MUST NOT be treated as validated production
+  choices until their security, accessibility, deployment, operational, and cost assumptions
+  pass proof of concept. Production runtime and cache verification remain open for the
+  accepted public stack under Principles V and VIII.
 - Public search and cache data MUST be derived from canonical records. Publish,
   unpublish, suspension, and deletion flows MUST remove stale public visibility; failed
   synchronization MUST be repairable through retry or reconciliation.
@@ -159,4 +177,4 @@ plan, tasks, and delivered behavior against the current constitution and documen
 exception for maintainer approval. An exception MUST NOT silently weaken the trust or
 privacy boundaries above.
 
-**Version**: 1.3.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-12-15
+**Version**: 1.4.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-12-15
