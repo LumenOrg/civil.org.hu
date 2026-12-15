@@ -11,29 +11,15 @@ import { hungarianDateKey } from '../../src/domain/event';
 
 const CalendarExport = dynamic(() => import('../../src/components/CalendarExport'), { ssr: false });
 
-interface Props { event: Event | null; referenceDay: string }
+interface Props { event: Event; referenceDay: string }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
-  const referenceDay = hungarianDateKey(new Date());
+export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
   const event = staticCatalog.events.find((item) => item.slug === params?.slug);
-  if (!event) {
-    res.statusCode = 404;
-    return { props: { event: null, referenceDay } };
-  }
-  return { props: { event, referenceDay } };
+  if (!event) return { notFound: true };
+  return { props: { event, referenceDay: hungarianDateKey(new Date()) } };
 };
 
 export default function EventPage({ event, referenceDay }: Props) {
-  if (!event) return (
-    <div className="page-shell">
-      <section className="state-box">
-        <p className="eyebrow">404</p>
-        <h1>Az oldal nem található</h1>
-        <p>Lehet, hogy az elérési cím hibás vagy a bemutató profil már nem elérhető.</p>
-        <a className="back-link" href="/">Vissza a Civil Portál kezdőlapjára</a>
-      </section>
-    </div>
-  );
   const location = locations.find((item) => item.id === event.locationId);
   const organizer = staticCatalog.organizations.find((item) => item.id === event.organizerId);
   const coHosts = staticCatalog.organizations.filter((item) => event.coHostIds?.includes(item.id));
