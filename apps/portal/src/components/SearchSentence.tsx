@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Button, ComboBox, Form, Select, SelectItem, Tile } from '@carbon/react';
 import { locations } from '../catalog/locations';

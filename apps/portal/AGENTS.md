@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Civil Portal routing
+
+Follow accepted [ADR-0006](../../docs/adr/0006-nextjs-vinext-migration.md): the public app uses Next.js Pages Router in `pages/`, with vinext for the Cloudflare Worker build. Do not create an `app/` directory for this app. An empty `app/` directory makes vinext select App Router and changes its build path. Use the Pages Router guides under `node_modules/next/dist/docs/pages/` when implementing routes; App Router guidance, RSC boundaries, and `use client` directives do not apply to the current route tree. Preserve the generated Next.js agent blocks above.

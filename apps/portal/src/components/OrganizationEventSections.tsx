@@ -1,5 +1,3 @@
-'use client';
-
 import { formatEventDate } from '../domain/event';
 import { organizationEvents, type OrganizationEventListing } from '../catalog/organizationEvents';
 import { useCalendarDay } from '../hooks/useCalendarDay';

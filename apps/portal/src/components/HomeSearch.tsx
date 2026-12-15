@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { SearchSentence } from './SearchSentence';
 import { serializeSearchCriteria, type SearchCriteria } from '../search/criteria';
