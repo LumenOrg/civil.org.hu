@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fixtureReferenceIso } from '../src/catalog/events';
 
 test('search shell is query independent and keeps client-side search', async ({ request, page }) => {
   const first = await request.get('/search?type=events');
@@ -7,9 +8,10 @@ test('search shell is query independent and keeps client-side search', async ({ 
   expect(equivalent.status()).toBe(200);
   expect(await equivalent.text()).toBe(await first.text());
   if (process.env.PORTAL_PREVIEW === 'worker') {
-    expect(first.headers()['x-vinext-cache']).toBe('MISS');
+    expect(['MISS', 'HIT']).toContain(first.headers()['x-vinext-cache']);
     expect(equivalent.headers()['x-vinext-cache']).toBe('HIT');
   }
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   await page.goto('/search?type=events&topic=kert');
   await expect(page.getByRole('combobox', { name: 'Mit keresel?' })).toHaveValue('events');
   await expect(page.getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();

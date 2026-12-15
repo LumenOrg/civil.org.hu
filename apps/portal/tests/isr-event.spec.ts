@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { fixtureReferenceIso } from '../src/catalog/events';
 
 const slug = 'kozossegi-kertnap';
 const path = `/e/${slug}`;
@@ -41,6 +42,7 @@ test('event ISR generates on demand and reuses HTML and navigation data', async 
   expect(await counts(request)).toEqual({ loads: 1, renders: 1 });
 
   const pageErrors: Error[] = [];
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/');
   await page.getByRole('link', { name: 'Közösségi kertnap' }).first().click();
