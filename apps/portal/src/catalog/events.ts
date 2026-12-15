@@ -1,6 +1,6 @@
 import type { Event } from '../domain/event';
 
-// Fictional dates move with the local demo so at least one upcoming example stays visible.
+// Test samples can use an explicit date; the exported catalog uses the fixed reference below.
 function startInDays(days: number, referenceDate: Date): string {
   const date = new Date(referenceDate.getTime() + days * 86_400_000);
   date.setUTCHours(17, 0, 0, 0);

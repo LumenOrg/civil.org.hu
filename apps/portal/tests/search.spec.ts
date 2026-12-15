@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { fixtureReferenceIso } from '../src/catalog/events';
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
+});
 
 test('home submits by button and Enter; results refine without moving focus', async ({ page }) => {
   await page.goto('/');
