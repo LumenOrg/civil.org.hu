@@ -1,4 +1,4 @@
-import type { GetServerSideProps } from 'next';
+import type { GetStaticPaths, GetStaticProps } from 'next';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { Tag } from '@carbon/react';
@@ -10,6 +10,7 @@ import type { Event } from '../../src/domain/event';
 import type { CalendarEvent } from '../../src/domain/calendar';
 import type { Organization } from '../../src/domain/organization';
 import { hungarianDateKey } from '../../src/domain/event';
+import { recordPageWork } from '../../src/testing/isrProbe';
 
 const CalendarExport = dynamic(() => import('../../src/components/CalendarExport'), { ssr: false });
 
@@ -25,9 +26,13 @@ interface Props {
   referenceDay: string;
 }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
-  const event = staticCatalog.events.find((item) => item.slug === params?.slug);
-  if (!event) return { notFound: true };
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: 'blocking' });
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const slugParam = typeof params?.slug === 'string' ? params.slug : '';
+  const event = staticCatalog.events.find((item) => item.slug === slugParam);
+  if (!event) return { notFound: true, revalidate: 60 };
+  recordPageWork(event.slug, 'loads');
   const toLink = ({ id, slug, name }: Organization): PublicOrganizationLink => ({ id, slug, name });
   const organizer = staticCatalog.organizations.find((item) => item.id === event.organizerId);
   const { slug, name, description, start, end, allDay, online } = event;
@@ -44,10 +49,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) 
     locationLabel: locations.find((item) => item.id === event.locationId)?.label ?? null,
     topicLabels: event.topicIds.map((id) => ({ id, label: topics.find((topic) => topic.id === id)?.label ?? '' })),
     referenceDay: hungarianDateKey(new Date()),
-  } };
+  }, revalidate: 900 };
 };
 
 export default function EventPage({ event, organizer, coHosts, contributors, locationLabel, topicLabels, referenceDay }: Props) {
+  recordPageWork(event.slug, 'renders');
   const eventSchedule = formatEventSchedule(event);
   const description = event.description ?? `${event.name} – ${eventSchedule}. ${locationLabel ?? 'Online esemény'}.`;
   return (

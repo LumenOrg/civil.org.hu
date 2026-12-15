@@ -8,7 +8,7 @@ import { OrganizationEventSections } from '../../src/components/OrganizationEven
 import type { Organization } from '../../src/domain/organization';
 import { hungarianDateKey } from '../../src/domain/event';
 import { organizationEvents, type OrganizationEventListing } from '../../src/catalog/organizationEvents';
-import { recordOrganizationWork } from '../../src/testing/isrProbe';
+import { recordPageWork } from '../../src/testing/isrProbe';
 
 interface Props {
   organization: Pick<Organization, 'id' | 'name' | 'summary' | 'mission' | 'contact'>;
@@ -24,7 +24,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const slug = typeof params?.slug === 'string' ? params.slug : '';
   const organization = staticCatalog.organizations.find((item) => item.slug === slug);
   if (!organization) return { notFound: true, revalidate: 60 };
-  recordOrganizationWork(organization.id, 'loads');
+  recordPageWork(organization.id, 'loads');
   const referenceDay = hungarianDateKey(new Date());
   const sections = organizationEvents(organization.id, staticCatalog.events, referenceDay);
   const events = [...sections.upcoming, ...sections.past].map(({ event }) => ({
@@ -37,11 +37,11 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     events, referenceDay,
     locationLabel: locations.find((item) => item.id === organization.locationId)?.label ?? '',
     topicLabels: organization.activityAreaIds.map((id) => ({ id, label: topics.find((topic) => topic.id === id)?.label ?? '' })),
-  }, revalidate: process.env.ISR_PROBE_TOKEN ? 2 : 3600 };
+  }, revalidate: 3600 };
 };
 
 export default function OrganizationPage({ organization, events, locationLabel, topicLabels, referenceDay }: Props) {
-  recordOrganizationWork(organization.id, 'renders');
+  recordPageWork(organization.id, 'renders');
   return (
     <>
       <Head>
