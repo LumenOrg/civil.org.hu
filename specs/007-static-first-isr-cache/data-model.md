@@ -7,12 +7,12 @@ This feature adds **no canonical data collection or migration**. Organization, E
 | Field | Meaning | Validation |
 |---|---|---|
 | `routeFamily` | `/`, `/search`, `/o/[slug]`, `/e/[slug]`, native 404, or future policy category | Every current public page has exactly one policy. |
-| `generation` | Build snapshot, first-request blocking static generation, ISR, or justified dynamic exception | Current public routes have no implicit SSR. |
-| `freshnessSeconds` | Positive ISR interval, or build-version lifetime | Finite on ISR routes; never inferred from browser `Cache-Control`. |
+| `generation` | Build snapshot, first-request static generation, ISR, or justified dynamic exception | Generic native 404 is the approved lightweight per-request exception; other public routes have no implicit SSR. |
+| `freshnessSeconds` | Positive ISR retry eligibility interval, or build-version scope | Finite on ISR routes; never a maximum stale-visibility bound or inferred from browser `Cache-Control`. |
 | `initialPaths` | Bounded set generated before requests | Empty for detail routes in the proposed design. |
-| `negativeFreshnessSeconds` | Retry bound for an unknown/unpublished slug | Proposed 60 seconds; needs runtime proof. |
+| `negativeFreshnessSeconds` | Retry eligibility interval for an unknown/unpublished slug | Proposed 60 seconds; no hard 404 visibility bound. |
 | `dependencies` | Routes affected by content changes | Identifies detail, homepage, related organization, and future listing/search/sitemap projections. |
-| `invalidationStatus` | Demonstrated, unsupported, or unverified | Must not be presented as production-ready on unsupported Pages Router Response Store. |
+| `invalidationStatus` | Demonstrated, unsupported, or unverified | Local KV `res.revalidate()` success does not establish cross-region production publication safety. |
 
 The full proposed policy is in `plan.md`. Current future-only categories do not create application routes.
 
@@ -24,7 +24,7 @@ The date snapshot is shared between server HTML and initial client render. Later
 
 ## Cache entry and state
 
-A platform-owned cached response has a key derived from request route and representation (HTML or navigation JSON), a Worker build version, creation/freshness times, status, response body, and revision/validation metadata. The candidate Response Store keeps hot copies in regional Workers Cache and durable bodies in R2; the SQLite Durable Object coordinates metadata and regeneration. This is a description of installed platform behavior, **not an application-owned model**.
+A platform-owned cached response has a key derived from request route and representation (HTML or navigation JSON), a Worker build version, creation/freshness times, status, response body, and revision/validation metadata. The preferred native KV-only adapter stores Pages ISR entries in KV and uses its regional read caching; Cloudflare consistency is eventual. This is a description of installed platform behavior, **not an application-owned model**.
 
 | State | Entry behavior | Transition trigger |
 |---|---|---|
@@ -32,12 +32,12 @@ A platform-owned cached response has a key derived from request route and repres
 | Fresh | Serve existing response; zero page render and page-level load. | Successful generation or replacement. |
 | Stale | Serve old content where supported while claiming regeneration. | Freshness interval elapsed or supported invalidation. |
 | Regenerating | Attempt replacement; concurrent requests may receive stale or wait. | Claimed stale/expired read. |
-| Replaced | New response becomes authoritative; HTML and JSON must converge within documented bounds. | Successful regeneration. |
+| Replaced | New response becomes authoritative; HTML and JSON must converge after successful replacement; record observed timing. | Successful regeneration. |
 | Failure | Keep last good response where supported, or return a defined error on hard expiry; retry later. | Loader/render/store failure. |
-| Negative | Return 404 until its short bound/invalidation; later eligible slug must become visible. | Unknown or unpublished slug. |
-| Version-retired | Old version's entries remain for rollback until separately cleaned. | New Worker deployment/version. |
+| Negative | Return 404 until successful post-interval regeneration or supported invalidation; no hard visibility bound. | Unknown or unpublished slug. |
+| Version-retired | Old build entries may remain in storage but must not be served as new-version content. | New Worker deployment/version. |
 
-The candidate adapter uses separate outer keys for HTML and navigation JSON. Pages Router query strings remain in those keys. An equivalent query can therefore have a separate cache entry even when page content is identical; this limitation must be measured and disclosed. A new Worker version starts a cold backing namespace, so a deployment is not an in-place cache update.
+The preferred KV-only Pages entry yielded matching HTML and navigation-data revisions in the local probe and reused harmless query variations. An isolated actual-portal build-version test retained KV storage yet served new HTML from a new-build MISS. Verify the same behavior in implementation; do not infer global deployment consistency from local workerd. The generic native 404 is outside this shared Pages ISR entry model and may render on each request.
 
 ## Publication dependency graph for future production
 
@@ -46,4 +46,4 @@ The candidate adapter uses separate outer keys for HTML and navigation JSON. Pag
 - Publish of a formerly unknown slug must clear or outlive a negative 404 entry and refresh dependent browse/search projections.
 - Future listings and sitemap inherit these dependencies when implemented. Current `/search` is a client-side fixture bundle and changes only with a new build.
 
-The fixture demonstration has no publication transition API. The installed Pages Router/Response Store combination lacks demonstrated `res.revalidate()` support for stored page responses. Thus this dependency graph is a **future production requirement**, not an implemented invalidation mechanism.
+The fixture demonstration has no publication transition API. Local KV-only `res.revalidate()` changed the next visitor response, but KV eventual consistency leaves global targeted invalidation and stale-visibility safety unproven. Thus this dependency graph is a **future production requirement**, not an implemented invalidation mechanism.

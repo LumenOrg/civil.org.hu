@@ -94,7 +94,7 @@ As a maintainer, I can tell which responses were served as static assets, from a
 
 ### Edge Cases
 
-- Unknown top-level and nested URLs keep native static 404 behavior; invalid entity slugs return HTTP 404 and use a bounded or explicitly disabled negative-cache policy.
+- Unknown top-level and nested URLs keep native 404 handling. Its lightweight generic page may render on each request as an approved Principle VIII exception; invalid entity slugs return HTTP 404 and use a documented negative retry policy.
 - A previously missing slug can become available after fixture publication without waiting indefinitely for a cached 404 to expire.
 - Regeneration can fail after a successful response has become stale; supported stale behavior and recovery must be explicit.
 - Simultaneous initial misses or expired-page requests can race; correctness is required, exactly-once regeneration is not.
@@ -111,9 +111,9 @@ As a maintainer, I can tell which responses were served as static assets, from a
 
 - **FR-001**: Every existing public route MUST have one documented rendering strategy, initial generation policy, and freshness policy, with any per-request rendering explicitly justified.
 - **FR-002**: The route policy MUST cover the homepage, search shell, organization details, event details, native not-found page, and invalid entity slugs. Informational and legal pages, listings, sitemap, administration, and user-specific pages MUST be recorded only as future policy until such routes exist.
-- **FR-003**: The homepage MUST use incremental static generation with a documented freshness policy; the search shell and general not-found page MUST be generated statically.
+- **FR-003**: The homepage MUST use incremental static generation with a documented freshness policy. The search shell MUST use static generation with persistent reuse; first-request generation is approved where writable vinext ISR cannot serve build-time HTML. The general not-found page MUST retain native 404 handling and correct status; lightweight request-time rendering is an approved, documented exception where required by the framework.
 - **FR-004**: Eligible organization and event details MUST support first-request generation without exhaustive build-time enumeration and MUST be incrementally regenerated according to documented policy.
-- **FR-005**: An existing public route MUST NOT require per-request page rendering without an explicit functional exception and recorded approval.
+- **FR-005**: An existing public route MUST NOT require per-request page rendering without an explicit functional exception and recorded approval. Native generic 404 rendering is the sole approved exception in the current route tree; it MUST NOT trigger special caching or custom routing work solely to remove its negligible overhead.
 - **FR-006**: Automated verification MUST detect an undocumented or accidental per-request rendering strategy in the public route tree.
 - **FR-007**: Generated public responses MUST persist beyond one Worker instance and be reused while valid in the supported target environment.
 - **FR-008**: A fresh cache hit MUST execute zero page renders and zero page-level data loads under normal supported cache operation; Worker invocation and cache access MUST be measured separately.
@@ -123,18 +123,18 @@ As a maintainer, I can tell which responses were served as static assets, from a
 - **FR-012**: Public page generation MUST be deterministic for a defined content and calendar-day snapshot, including after a cached page crosses a local day boundary.
 - **FR-013**: Existing public URLs, HTTP status, HTML content, metadata, navigation data, no-JavaScript content, accessibility, search, calendar export, and keyboard behavior MUST be preserved.
 - **FR-014**: Page-specific data-loading boundaries, minimal serializable profile props, and the absence of the complete catalog from profile client bundles MUST be preserved in emitted production artifacts.
-- **FR-015**: The cache policy MUST define initial misses, first success, fresh hits, expiration, stale delivery, regeneration, replacement, failure, concurrent requests, instance replacement, deployment changes, negative results, query variations, and HTML/navigation-data consistency.
+- **FR-015**: The cache policy MUST define initial misses, first success, fresh hits, revalidation eligibility versus backing-store expiry, stale delivery, regeneration, replacement, failure, concurrent requests, instance replacement, deployment changes, negative results, query variations, and HTML/navigation-data consistency.
 - **FR-016**: Where the platform supports it, a stale response SHOULD remain available during regeneration or transient regeneration failure; actual support and failure semantics MUST be verified and documented.
 - **FR-017**: Concurrent requests SHOULD avoid unnecessary duplicate rendering wherever the native platform coordinates generation; correctness MUST hold even when duplicate work occurs.
-- **FR-018**: Unknown or unpublished organization and event slugs MUST return HTTP 404. Any negative caching MUST have a documented bound or invalidation path that permits later publication.
+- **FR-018**: Unknown or unpublished organization and event slugs MUST return HTTP 404. Any negative caching MUST have a finite retry eligibility interval or reliable invalidation path that permits later publication; the interval MUST NOT be presented as a hard maximum stale-404 duration.
 - **FR-019**: Equivalent query-string variations MUST avoid unnecessary duplicate public-response entries wherever the native platform allows it.
 - **FR-020**: The ability to invalidate an affected entity route and dependent homepage, listing, search, or sitemap content MUST be evaluated for publish, update, unpublish, delete, and suspend actions; only currently existing dependent routes require implementation in this feature.
 - **FR-021**: The installed vinext version's support for Pages Router on-demand invalidation, including `res.revalidate()` with the selected persistent response cache, MUST be checked against official documentation and demonstrated where supported. App Router invalidation MUST NOT be assumed to apply.
-- **FR-022**: Where native invalidation cannot meet production publication, suspension, deletion, or privacy guarantees, the limitation MUST remain an unresolved production publication gate; the fixture-backed proof of concept MUST use bounded, justified freshness and MUST NOT claim production publication readiness.
+- **FR-022**: Where native invalidation cannot meet production publication, suspension, deletion, or privacy guarantees, the limitation MUST remain an unresolved production publication gate; the fixture-backed proof of concept MUST use finite, justified revalidation intervals and MUST NOT claim they bound maximum stale visibility or establish production publication readiness.
 - **FR-023**: The implementation MUST retain the current fixture-backed catalog, Next.js Pages Router, vinext and Cloudflare Worker delivery, Carbon interface, calendar-day snapshots, and separate coming-soon website.
 - **FR-024**: No production database, publishing workflow, webhook, authentication, new user-facing feature, custom cache gateway, distributed lock, custom adapter, or extra infrastructure MAY be added solely for this feature. A verified native shortfall requiring architectural deviation MUST receive explicit justification and maintainer approval before implementation.
 - **FR-025**: Verification MUST exercise short controlled freshness intervals and controlled content changes without waiting for production-length intervals.
-- **FR-026**: Verification MUST distinguish Worker invocation, page rendering, page-level loading, regional edge and persistent storage hits or misses, static delivery, revalidation, and regeneration attempts and results, using supported diagnostics or narrow test instrumentation.
+- **FR-026**: Verification MUST distinguish Worker invocation, page rendering, page-level loading, persistent storage reuse, static delivery, revalidation, and regeneration attempts and results, using supported diagnostics or narrow test instrumentation. Regional cache behavior MUST be reported where observable and otherwise labeled unverified; zero Worker invocations is not an independent goal.
 - **FR-027**: Local workerd and native Next.js checks MUST be retained, and claims about deployed or distributed behavior MUST be limited to what was actually verified in a production-equivalent environment.
 - **FR-028**: Clean installation, native and Worker builds, deployment packaging without upload, route/browser/accessibility regressions, and production artifact boundary checks MUST be compared with the final pre-ISR baseline.
 - **FR-029**: The delivered documentation MUST include the route policy matrix with rationale, cache lifecycle and native limitations, invalidation and future publication requirements, a brief dated ADR, and a concise verification report separating demonstrated behavior from remaining remote checks.
@@ -144,10 +144,10 @@ As a maintainer, I can tell which responses were served as static assets, from a
 | Route category | Current route | Target policy | Freshness and initial-generation decision |
 |---|---|---|---|
 | Homepage | `/` | Incremental static regeneration | Define the interval and rationale during planning; preserve the existing public browse snapshot. |
-| Search | `/search` | Build-time static shell and client-side filtering | Generated at build; query variations should reuse the public shell. |
+| Search | `/search` | Static shell with client-side filtering and persistent reuse | Build-time HTML where compatible; approved first-request generation under writable ISR. Equivalent query variations should reuse the public shell where natively supported. |
 | Organization detail | `/o/[slug]` | On-demand static generation and incremental regeneration | Define initial generation, interval, and negative-cache behavior during planning. |
 | Event detail | `/e/[slug]` | On-demand static generation and incremental regeneration | Define initial generation, interval, and negative-cache behavior during planning. |
-| General not-found | `/404` and unmatched URLs | Native static 404 | Generated statically; preserve 404 status and recovery content. |
+| General not-found | `/404` and unmatched URLs | Native 404, documented dynamic exception if needed | Preserve 404 status and recovery content. Lightweight per-request rendering is approved; no custom cache or routing optimization. |
 | Invalid entity slug | `/o/[slug]`, `/e/[slug]` | Entity-specific 404 outcome | Evaluate bounded or disabled negative caching and subsequent publication. |
 | Informational or legal page | None currently | Build-time static generation if introduced | Future policy only. |
 | Organization or event listing; sitemap | None currently | Incremental static regeneration where freshness requires it, otherwise static | Future policy only; reassess dependent invalidation when introduced. |
@@ -172,7 +172,7 @@ As a maintainer, I can tell which responses were served as static assets, from a
 - **SC-004**: A valid persisted response remains reusable after Worker instance replacement wherever the test environment supports replacement; any untestable distributed behavior is listed as a remote verification requirement.
 - **SC-005**: Controlled expiration and content-change tests show updated HTML and matching navigation data after successful regeneration, with no production-length test wait.
 - **SC-006**: Controlled failure and concurrency tests return correct public statuses and content, and report observed stale behavior and duplicate generation without claiming exactly-once execution.
-- **SC-007**: All tested invalid organization and event slugs return HTTP 404, and a controlled formerly missing entity becomes accessible within the documented negative-cache bound or after supported invalidation.
+- **SC-007**: All tested invalid organization and event slugs return HTTP 404, and a controlled formerly missing entity becomes accessible after a post-interval request triggers successful regeneration or after supported invalidation; record observed staleness without claiming an interval-based maximum.
 - **SC-008**: No tested shared public response contains personal or private data or browser-specific search or geolocation state.
 - **SC-009**: All existing native and local Worker regression suites pass, including keyboard, automated accessibility, no-JavaScript, metadata, search, calendar, and calendar-day cases.
 - **SC-010**: Production artifact inspection finds zero complete-catalog dependencies in organization and event profile client graphs, and records page-prop bytes plus initial JavaScript raw and compressed bytes for all four existing route families against the pre-ISR baseline.
