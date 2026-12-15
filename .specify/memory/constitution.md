@@ -1,19 +1,3 @@
-<!--
-Sync Impact Report (temporary review note; remove before committing)
-- Version change: 1.3.0 -> 1.4.0 (materially expanded architecture and verification rules).
-- Reason: make public rendering deterministic, limit client payloads, and require target-runtime
-  evidence while aligning the current public stack with accepted ADR-0006.
-- Modified principles: IV. Narrow, Sustainable Architecture; V. Reproducible, Evidence-Led
-  Delivery; VIII. Static-First Rendering. No principles were renamed or removed.
-- Added principles: none.
-- Added sections: none.
-- Removed sections: none.
-- Modified sections: Product and Architecture Constraints (historical note and current stack).
-- Affected artifact review: docs/adr/0006-nextjs-vinext-migration.md accepts Pages Router
-  through vinext; specs/004-nextjs-vinext-migration/plan.md retains older App Router wording.
-  Its Worker production validation tasks T069 and T071 remain open.
-- Follow-up TODOs: none in this constitution; existing production proof-of-concept gates remain open.
--->
 # Civil Portal Constitution
 
 ## Core Principles
