@@ -11,6 +11,7 @@ import { EVENT_TIME_ZONE } from '../src/domain/timeZone';
 import type { Event } from '../src/domain/event';
 import type { Organization } from '../src/domain/organization';
 import type { NewsItem } from '../src/catalog/homeContent';
+import { recordPageWork } from '../src/testing/isrProbe';
 
 interface Props {
   referenceDay: string;
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
+  recordPageWork('home', 'loads');
   const referenceDay = hungarianDateKey(new Date());
   const featured = selectHomeContent(staticCatalog, homeContent, referenceDay);
   const featuredEvents = selectFeaturedEventCandidates(staticCatalog.events, homeContent.eventIds);
@@ -38,10 +40,11 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     news: featured.news,
     browseOrganizations: staticCatalog.organizations.map(({ id, slug, name }) => ({ id, slug, name })),
     browseEvents: staticCatalog.events.map(({ id, slug, name }) => ({ id, slug, name })),
-  } };
+  }, revalidate: 900 };
 };
 
 export default function HomePage({ referenceDay, featuredOrganizations, featuredEvents, featuredOrganizerNames, news, browseOrganizations, browseEvents }: Props) {
+  recordPageWork('home', 'renders');
   const newsDate = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: EVENT_TIME_ZONE });
   return (
     <>
