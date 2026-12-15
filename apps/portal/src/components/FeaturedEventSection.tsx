@@ -1,5 +1,3 @@
-'use client';
-
 import { EventResultCard } from './EventResultCard';
 import { selectFeaturedEvents } from '../catalog/selectHomeContent';
 import type { Event } from '../domain/event';
