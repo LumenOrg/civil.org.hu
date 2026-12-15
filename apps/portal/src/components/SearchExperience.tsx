@@ -5,17 +5,18 @@ import { Button, InlineLoading, InlineNotification, Tile } from '@carbon/react';
 import { SearchSentence } from './SearchSentence';
 import { SearchResults } from './SearchResults';
 import { useCatalog } from '../catalog/useCatalog';
-import { useHungarianDay } from '../hooks/useHungarianDay';
+import { useCalendarDay } from '../hooks/useCalendarDay';
+import { EVENT_TIME_ZONE } from '../domain/timeZone';
 import { useNearPosition } from '../hooks/useNearPosition';
 import { filterEvents, filterOrganizations } from '../search/filterCatalog';
 import { parseSearchCriteria, serializeSearchCriteria, type SearchCriteria } from '../search/criteria';
 
-export function SearchExperience() {
+export function SearchExperience({ referenceDay }: { referenceDay: string }) {
   // Static HTML cannot know the query string. Render an honest pending state until hydration.
   const [state, setState] = useState<ReturnType<typeof parseSearchCriteria> | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const { status, catalog, retry } = useCatalog();
-  const now = useHungarianDay();
+  const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
   const near = useNearPosition();
 
   useEffect(() => {
@@ -47,9 +48,9 @@ export function SearchExperience() {
     ? filterOrganizations(catalog.organizations, { topic: criteria.topic, locationId, nearPosition }) : [],
   [criteria, status, catalog, nearUnresolved, locationId, nearPosition]);
   const events = useMemo(() => criteria && status === 'ready' && !nearUnresolved
-    ? filterEvents(catalog.events, { topic: criteria.topic, locationId, nearPosition }, now) : [],
-  [criteria, status, catalog, nearUnresolved, locationId, nearPosition, now]);
-  const hasUpcomingEvents = status === 'ready' && filterEvents(catalog.events, { topic: '', locationId: null }, now).length > 0;
+    ? filterEvents(catalog.events, { topic: criteria.topic, locationId, nearPosition }, day) : [],
+  [criteria, status, catalog, nearUnresolved, locationId, nearPosition, day]);
+  const hasUpcomingEvents = status === 'ready' && filterEvents(catalog.events, { topic: '', locationId: null }, day).length > 0;
 
   if (!criteria) return <div role="status" aria-live="polite"><InlineLoading description="Keresés előkészítése…" status="active" /><p>A keresési találatokhoz JavaScript szükséges. Az összes bemutató profil a lentebbi hivatkozással böngészhető.</p></div>;
   return <>

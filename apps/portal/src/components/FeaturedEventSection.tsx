@@ -4,11 +4,12 @@ import { EventResultCard } from './EventResultCard';
 import { staticCatalog } from '../catalog/staticCatalog';
 import { homeContent } from '../catalog/homeContent';
 import { selectHomeContent } from '../catalog/selectHomeContent';
-import { useHungarianDay } from '../hooks/useHungarianDay';
+import { useCalendarDay } from '../hooks/useCalendarDay';
+import { EVENT_TIME_ZONE } from '../domain/timeZone';
 
-export function FeaturedEventSection() {
-  const now = useHungarianDay();
-  const featured = selectHomeContent(staticCatalog, homeContent, now);
+export function FeaturedEventSection({ referenceDay }: { referenceDay: string }) {
+  const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
+  const featured = selectHomeContent(staticCatalog, homeContent, day);
   return (
     <div data-mode="featured">
       {featured.events.length

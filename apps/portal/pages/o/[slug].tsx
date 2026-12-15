@@ -6,19 +6,21 @@ import { locations } from '../../src/catalog/locations';
 import { topics } from '../../src/catalog/topics';
 import { OrganizationEventSections } from '../../src/components/OrganizationEventSections';
 import type { Organization } from '../../src/domain/organization';
+import { hungarianDateKey } from '../../src/domain/event';
 
-interface Props { organization: Organization | null }
+interface Props { organization: Organization | null; referenceDay: string }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
+  const referenceDay = hungarianDateKey(new Date());
   const organization = staticCatalog.organizations.find((item) => item.slug === params?.slug);
   if (!organization) {
     res.statusCode = 404;
-    return { props: { organization: null } };
+    return { props: { organization: null, referenceDay } };
   }
-  return { props: { organization } };
+  return { props: { organization, referenceDay } };
 };
 
-export default function OrganizationPage({ organization }: Props) {
+export default function OrganizationPage({ organization, referenceDay }: Props) {
   if (!organization) return (
     <div className="page-shell">
       <section className="state-box">
@@ -46,7 +48,7 @@ export default function OrganizationPage({ organization }: Props) {
           <div>
             {organization.mission && <section className="profile-section"><h2>Küldetésünk</h2><p>{organization.mission}</p></section>}
             <section className="profile-section"><h2>Tevékenységi területek</h2><ul className="topic-list">{organization.activityAreaIds.map((id) => <Tag as="li" type="green" size="sm" key={id}>{topics.find((topic) => topic.id === id)?.label}</Tag>)}</ul></section>
-            <OrganizationEventSections organizationId={organization.id} />
+            <OrganizationEventSections organizationId={organization.id} referenceDay={referenceDay} />
           </div>
           <aside>
             <section className="profile-section"><h2>Hol találod?</h2><p>{location?.label}</p></section>

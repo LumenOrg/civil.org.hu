@@ -39,10 +39,10 @@ export function filterOrganizations(organizations: Organization[], criteria: Org
   });
 }
 
-export function filterEvents(events: Event[], criteria: OrganizationCriteria, now: Date): Event[] {
+export function filterEvents(events: Event[], criteria: OrganizationCriteria, now: Date | string): Event[] {
   const query = normalize(criteria.topic);
   const exactTopic = topics.find((topic) => normalize(topic.label) === query);
-  const today = hungarianDateKey(now);
+  const today = typeof now === 'string' ? now : hungarianDateKey(now);
   return events.filter((event) => {
     if (hungarianDateKey(new Date(event.start)) < today) return false;
     if (criteria.locationId && event.locationId !== criteria.locationId) return false;

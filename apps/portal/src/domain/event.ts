@@ -1,3 +1,6 @@
+import { calendarDayKey, millisecondsUntilNextCalendarDay } from './calendarDay';
+import { EVENT_TIME_ZONE } from './timeZone';
+
 export interface Event {
   id: string;
   slug: string;
@@ -40,14 +43,8 @@ export function isValidEventEnd(event: Pick<Event, 'allDay' | 'end' | 'start'>):
   return isValidTimedEventDate(event.end) && Date.parse(event.end) > Date.parse(event.start);
 }
 
-const hungarianDateParts = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-
 export function hungarianDateKey(date: Date): string {
-  const parts = hungarianDateParts.formatToParts(date);
-  const value = (type: 'year' | 'month' | 'day') => parts.find((part) => part.type === type)?.value ?? '';
-  return `${value('year')}-${value('month')}-${value('day')}`;
+  return calendarDayKey(date, EVENT_TIME_ZONE);
 }
 
 export function eventCalendarDateKey(event: Pick<Event, 'allDay' | 'start'>): string | null {
@@ -55,22 +52,13 @@ export function eventCalendarDateKey(event: Pick<Event, 'allDay' | 'start'>): st
   return event.allDay ? event.start : hungarianDateKey(new Date(event.start));
 }
 
-export function isEventCalendarEligible(event: Pick<Event, 'allDay' | 'start'>, now: Date): boolean {
+export function isEventCalendarEligible(event: Pick<Event, 'allDay' | 'start'>, now: Date | string): boolean {
   const eventDate = eventCalendarDateKey(event);
-  return eventDate !== null && eventDate >= hungarianDateKey(now);
+  return eventDate !== null && eventDate >= (typeof now === 'string' ? now : hungarianDateKey(now));
 }
 
 export function millisecondsUntilNextHungarianDay(now: Date): number {
-  const today = hungarianDateKey(now);
-  const start = now.getTime();
-  let low = start;
-  let high = start + 27 * 60 * 60 * 1000;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (hungarianDateKey(new Date(middle)) === today) low = middle + 1;
-    else high = middle;
-  }
-  return low - start;
+  return millisecondsUntilNextCalendarDay(now, EVENT_TIME_ZONE);
 }
 
 export function formatEventDate(start: string): string {
@@ -80,7 +68,7 @@ export function formatEventDate(start: string): string {
     }).format(new Date(`${start}T00:00:00.000Z`));
   }
   return new Intl.DateTimeFormat('hu-HU', {
-    timeZone: 'Europe/Budapest', dateStyle: 'long', timeStyle: 'short',
+    timeZone: EVENT_TIME_ZONE, dateStyle: 'long', timeStyle: 'short',
   }).format(new Date(start));
 }
 

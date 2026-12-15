@@ -1,3 +1,4 @@
+import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import { HomeSearch } from '../src/components/HomeSearch';
 import { OrganizationResultCard } from '../src/components/OrganizationResultCard';
@@ -5,10 +6,18 @@ import { FeaturedEventSection } from '../src/components/FeaturedEventSection';
 import { staticCatalog } from '../src/catalog/staticCatalog';
 import { homeContent } from '../src/catalog/homeContent';
 import { selectHomeContent } from '../src/catalog/selectHomeContent';
+import { hungarianDateKey } from '../src/domain/event';
+import { EVENT_TIME_ZONE } from '../src/domain/timeZone';
 
-export default function HomePage() {
-  const featured = selectHomeContent(staticCatalog, homeContent, new Date());
-  const newsDate = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: 'Europe/Budapest' });
+interface Props { referenceDay: string }
+
+export const getStaticProps: GetStaticProps<Props> = async () => ({
+  props: { referenceDay: hungarianDateKey(new Date()) },
+});
+
+export default function HomePage({ referenceDay }: Props) {
+  const featured = selectHomeContent(staticCatalog, homeContent, referenceDay);
+  const newsDate = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: EVENT_TIME_ZONE });
   return (
     <>
       <Head>
@@ -30,7 +39,7 @@ export default function HomePage() {
         </section>
         <section className="hub-section" aria-labelledby="featured-events-heading">
           <div className="section-heading"><div><p className="eyebrow">Programok</p><h2 id="featured-events-heading">Közelgő kiemelt események</h2></div></div>
-          <FeaturedEventSection />
+          <FeaturedEventSection referenceDay={referenceDay} />
         </section>
         <section className="hub-section" aria-labelledby="news-heading">
           <div className="section-heading"><div><p className="eyebrow">Hírek és lehetőségek</p><h2 id="news-heading">Civil hírek és pályázatok</h2></div></div>
