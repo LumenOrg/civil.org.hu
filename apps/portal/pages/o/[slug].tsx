@@ -8,29 +8,15 @@ import { OrganizationEventSections } from '../../src/components/OrganizationEven
 import type { Organization } from '../../src/domain/organization';
 import { hungarianDateKey } from '../../src/domain/event';
 
-interface Props { organization: Organization | null; referenceDay: string }
+interface Props { organization: Organization; referenceDay: string }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
-  const referenceDay = hungarianDateKey(new Date());
+export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
   const organization = staticCatalog.organizations.find((item) => item.slug === params?.slug);
-  if (!organization) {
-    res.statusCode = 404;
-    return { props: { organization: null, referenceDay } };
-  }
-  return { props: { organization, referenceDay } };
+  if (!organization) return { notFound: true };
+  return { props: { organization, referenceDay: hungarianDateKey(new Date()) } };
 };
 
 export default function OrganizationPage({ organization, referenceDay }: Props) {
-  if (!organization) return (
-    <div className="page-shell">
-      <section className="state-box">
-        <p className="eyebrow">404</p>
-        <h1>Az oldal nem található</h1>
-        <p>Lehet, hogy az elérési cím hibás vagy a bemutató profil már nem elérhető.</p>
-        <a className="back-link" href="/">Vissza a Civil Portál kezdőlapjára</a>
-      </section>
-    </div>
-  );
   const location = locations.find((item) => item.id === organization.locationId);
   return (
     <>
