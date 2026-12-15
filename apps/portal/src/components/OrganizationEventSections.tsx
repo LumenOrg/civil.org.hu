@@ -1,14 +1,13 @@
 'use client';
 
 import { formatEventDate } from '../domain/event';
-import { organizationEvents } from '../catalog/organizationEvents';
-import { staticCatalog } from '../catalog/staticCatalog';
+import { organizationEvents, type OrganizationEventListing } from '../catalog/organizationEvents';
 import { useCalendarDay } from '../hooks/useCalendarDay';
 import { EVENT_TIME_ZONE } from '../domain/timeZone';
 
-export function OrganizationEventSections({ organizationId, referenceDay }: { organizationId: string; referenceDay: string }) {
+export function OrganizationEventSections({ organizationId, events, referenceDay }: { organizationId: string; events: OrganizationEventListing[]; referenceDay: string }) {
   const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
-  const sections = organizationEvents(organizationId, staticCatalog.events, day);
+  const sections = organizationEvents(organizationId, events, day);
 
   return (
     <>

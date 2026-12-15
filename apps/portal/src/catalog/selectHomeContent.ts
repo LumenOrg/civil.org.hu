@@ -1,4 +1,5 @@
 import { hungarianDateKey } from '../domain/event';
+import type { Event } from '../domain/event';
 import type { Catalog } from './loadCatalog';
 import type { HomeContent, NewsItem } from './homeContent';
 
@@ -22,17 +23,24 @@ function uniqueReferences<T extends { id: string }>(ids: string[], items: T[]): 
 }
 
 export function selectHomeContent(catalog: Catalog, content: HomeContent, now: Date | string) {
-  const today = typeof now === 'string' ? now : hungarianDateKey(now);
   const newsIds = new Set<string>();
   return {
     organizations: uniqueReferences(content.organizationIds, catalog.organizations).slice(0, 3),
-    events: uniqueReferences(content.eventIds, catalog.events)
-      .filter((event) => hungarianDateKey(new Date(event.start)) >= today)
-      .sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3),
+    events: selectFeaturedEvents(selectFeaturedEventCandidates(catalog.events, content.eventIds), now),
     news: content.news.filter((item) => {
       if (!validNews(item) || newsIds.has(item.id)) return false;
       newsIds.add(item.id);
       return true;
     }).slice(0, 3),
   };
+}
+
+export function selectFeaturedEventCandidates(events: Event[], eventIds: string[]): Event[] {
+  return uniqueReferences(eventIds, events);
+}
+
+export function selectFeaturedEvents<T extends Pick<Event, 'start'>>(events: T[], now: Date | string): T[] {
+  const today = typeof now === 'string' ? now : hungarianDateKey(now);
+  return events.filter((event) => hungarianDateKey(new Date(event.start)) >= today)
+    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3);
 }

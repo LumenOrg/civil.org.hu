@@ -3,7 +3,7 @@ import 'add-to-calendar-button/i18n/hu';
 import 'add-to-calendar-button/styles/date';
 import 'add-to-calendar-button';
 import type { Event } from '../domain/event';
-import { createCalendarEntry } from '../domain/calendar';
+import { createCalendarEntry, type CalendarEvent } from '../domain/calendar';
 import { useCalendarDay } from '../hooks/useCalendarDay';
 import { isEventCalendarEligible } from '../domain/event';
 import { EVENT_TIME_ZONE } from '../domain/timeZone';
@@ -36,7 +36,7 @@ declare module 'react' {
 }
 
 interface Props {
-  event: Event;
+  event: CalendarEvent & Pick<Event, 'slug'>;
   location?: string;
   organizer?: string;
   referenceDay: string;

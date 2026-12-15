@@ -18,6 +18,8 @@ interface CalendarEntryDetails {
   organizer?: string;
 }
 
+export type CalendarEvent = Pick<Event, 'name' | 'description' | 'start' | 'end' | 'allDay' | 'online'>;
+
 const eventTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: EVENT_TIME_ZONE,
   year: 'numeric',
@@ -41,7 +43,7 @@ function localDateAndTime(instant: string): { date: string; time: string } {
   };
 }
 
-function eventDescription(event: Event, organizer?: string): string | undefined {
+function eventDescription(event: CalendarEvent, organizer?: string): string | undefined {
   const details = [
     event.description,
     organizer ? `Szervező: ${organizer}` : undefined,
@@ -50,7 +52,7 @@ function eventDescription(event: Event, organizer?: string): string | undefined 
   return details.length ? details.join('[br]') : undefined;
 }
 
-export function createCalendarEntry(event: Event, details: CalendarEntryDetails = {}): CalendarEntry | null {
+export function createCalendarEntry(event: CalendarEvent, details: CalendarEntryDetails = {}): CalendarEntry | null {
   if (!isValidEventStart(event) || !isValidEventEnd(event)) return null;
   const description = eventDescription(event, details.organizer);
   const location = event.online ? undefined : details.location;
