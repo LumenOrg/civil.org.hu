@@ -9,7 +9,7 @@
     "dev:vinext": "vinext dev --host 127.0.0.1 --port 3001",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "pnpm typecheck && pnpm exec next build && pnpm build:vinext",
+    "build": "pnpm typecheck && pnpm exec next build --webpack && pnpm build:vinext",
     "build:vinext": "vite build",
     "preview": "pnpm exec next start --hostname 127.0.0.1",
     "start:vinext": "vite preview --host 127.0.0.1",

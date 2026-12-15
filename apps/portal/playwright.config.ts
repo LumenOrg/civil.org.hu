@@ -1,11 +1,15 @@
 import { defineConfig } from '@playwright/test';
 
+const workerPreview = process.env.PORTAL_PREVIEW === 'worker';
+
 export default defineConfig({
   testDir: './tests',
   use: { baseURL: 'http://127.0.0.1:4173' },
   webServer: {
-    command: 'pnpm exec next build && pnpm exec next start --hostname 127.0.0.1 --port 4173',
+    command: workerPreview
+      ? 'pnpm build:vinext && pnpm exec vite preview --host 127.0.0.1 --port 4173'
+      : 'pnpm exec next build --webpack && pnpm exec next start --hostname 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
