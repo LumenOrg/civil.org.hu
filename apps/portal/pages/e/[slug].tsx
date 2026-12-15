@@ -53,7 +53,7 @@ export default function EventPage({ event, organizer, coHosts, contributors, loc
   return (
     <>
       <Head>
-        <title>{event.name} – Civil Portál</title>
+        <title>{`${event.name} – Civil Portál`}</title>
         <meta name="description" content={description} />
         <meta property="og:type" content="article" />
         <meta property="og:title" content={`${event.name} – Civil Portál`} />

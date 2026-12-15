@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { fixtureReferenceIso } from '../src/catalog/events';
 
 async function expectFitsViewport(locator: Locator, minimumHeight = 0) {
   await expect.poll(async () => {
@@ -73,4 +74,26 @@ test('calendar export works by keyboard with Hungarian labels and fits at 320 pi
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(finalAudit.violations).toEqual([]);
+});
+
+test('calendar focus restoration works when eligibility changes after hydration', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00.000Z') });
+  await page.goto('/e/kozossegi-kertnap');
+  const control = page.locator('add-to-calendar-button');
+  await expect(control).toHaveCount(0);
+
+  await page.clock.setFixedTime(new Date(fixtureReferenceIso));
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  const trigger = control.getByRole('button', { name: 'Hozzáadás a naptárhoz' });
+  await expect(trigger).toBeVisible();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const iCalendar = page.getByRole('menuitem', { name: 'iCal fájl' });
+  await expect(iCalendar).toBeVisible();
+  await iCalendar.focus();
+  const downloadPromise = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  await downloadPromise;
+  await page.clock.runFor(100);
+  await expect(trigger).toBeFocused();
 });

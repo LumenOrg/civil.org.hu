@@ -47,6 +47,7 @@ export default function CalendarExport({ event, location, organizer, referenceDa
   const day = useCalendarDay(referenceDay, EVENT_TIME_ZONE);
   const eligible = isEventCalendarEligible(event, day);
   const entry = createCalendarEntry(event, { location, organizer });
+  const canExport = eligible && entry !== null;
 
   useEffect(() => {
     const button = calendarButtonRef.current;
@@ -84,7 +85,7 @@ export default function CalendarExport({ event, location, organizer, referenceDa
       observer.disconnect();
       window.clearTimeout(focusTimer);
     };
-  }, []);
+  }, [canExport]);
 
   if (!eligible || !entry) return null;
 

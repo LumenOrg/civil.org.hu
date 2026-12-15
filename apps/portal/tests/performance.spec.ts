@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { organizations } from '../src/catalog/organizations';
-import { createEvents } from '../src/catalog/events';
+import { createEvents, fixtureReferenceIso } from '../src/catalog/events';
 import { filterEvents, filterOrganizations } from '../src/search/filterCatalog';
 
 test('local search timing with 100 organizations and 100 events', () => {
-  const now = new Date();
+  const now = new Date(fixtureReferenceIso);
   const organizationSample = Array.from({ length: 100 }, (_, index) => ({
     ...organizations[index % organizations.length],
     id: `timing-org-${index}`,

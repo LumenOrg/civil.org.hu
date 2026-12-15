@@ -7,7 +7,7 @@ This private workspace app demonstrates a civic hub and public discovery of fict
 Use Node.js 22.23.4 or newer on a supported even-numbered release, and pnpm. From the repository root:
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -30,7 +30,7 @@ For the production Worker runtime, use `pnpm --filter @civilportal/portal build:
 
 Search fixtures live in `src/catalog/`; they are invented examples. A stable fixture reference timestamp keeps organization and event dates aligned across server and browser builds. Rebuild when fixture content or dates change. Featured organization and event IDs plus manual news/grant examples live in `src/catalog/homeContent.ts`; `src/catalog/selectHomeContent.ts` resolves them against the validated fixture catalog. News/grant examples show source names without outbound links. There is no RSS feed or CMS. `src/search/` contains local filtering and approximate nearby distance logic. The predefined place list includes smaller cities and a Budapest district.
 
-Next.js Pages Router in `pages/` statically renders the home page and search shell with `getStaticProps`. Organization and event profiles use `getServerSideProps` to select and serialize only their public fixture data; unknown slugs return the shared static `pages/404.tsx` through `{ notFound: true }`. Unknown routes use that same 404 page. The home browse section links every fixture profile, including past events. Profiles and metadata work without JavaScript; query-specific results and Carbon search controls require it. Date-sensitive pages serialize a Budapest calendar-day snapshot for matching server and initial browser HTML; after hydration, event sections update at the next local midnight or when the page becomes active. A stale static snapshot can show old event grouping without JavaScript. The mock build is `noindex` and emits no sitemap or Event structured data for fictional entries. Absolute canonical metadata waits for a confirmed public site origin. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md) and [ADR-0009](../../docs/adr/0009-static-public-not-found.md).
+Next.js Pages Router in `pages/` statically renders the home page and search shell with `getStaticProps`. Organization and event profiles use `getServerSideProps` to select and serialize only their public fixture data on every valid request. This per-request SSR is a known baseline characteristic for the upcoming static-first and ISR work. Unknown slugs return the shared static `pages/404.tsx` through `{ notFound: true }`. Unknown routes use that same 404 page. The home browse section links every fixture profile, including past events. Profiles and metadata work without JavaScript; query-specific results and Carbon search controls require it. Date-sensitive pages serialize a Budapest calendar-day snapshot for matching server and initial browser HTML; after hydration, event sections update at the next local midnight or when the page becomes active. A stale static snapshot can show old event grouping without JavaScript. The mock build is `noindex` and emits no sitemap or Event structured data for fictional entries. Absolute canonical metadata waits for a confirmed public site origin. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md) and [ADR-0009](../../docs/adr/0009-static-public-not-found.md).
 
 ## Versions and changes
 

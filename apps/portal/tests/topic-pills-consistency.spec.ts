@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { fixtureReferenceIso } from '../src/catalog/events';
 
 async function pillPresentation(list: Locator) {
   return list.locator(':scope > li').evaluateAll((items) => items.map((item) => {
@@ -24,6 +25,7 @@ const examples = [
 for (const width of [1280, 320]) {
   for (const { type, label, heading, path } of examples) {
     test(`${label} keeps the same descriptive pills on card and profile at ${width} CSS pixels`, async ({ page }) => {
+      await page.clock.install({ time: new Date(fixtureReferenceIso) });
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/search?type=${type}`);
 
@@ -46,6 +48,7 @@ for (const width of [1280, 320]) {
 }
 
 test('ordinary profile lists keep their indentation and spacing', async ({ page }) => {
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   await page.goto('/o/kisteleki-kertbarat-kor');
 
   const contact = page.locator('.profile-section').filter({

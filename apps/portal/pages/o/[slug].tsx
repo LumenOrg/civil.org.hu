@@ -39,7 +39,7 @@ export default function OrganizationPage({ organization, events, locationLabel, 
   return (
     <>
       <Head>
-        <title>{organization.name} – Civil Portál</title>
+        <title>{`${organization.name} – Civil Portál`}</title>
         <meta name="description" content={organization.summary} />
         <meta property="og:type" content="article" />
         <meta property="og:title" content={`${organization.name} – Civil Portál`} />

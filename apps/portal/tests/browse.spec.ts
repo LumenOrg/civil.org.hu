@@ -11,6 +11,7 @@ test('every organization profile is direct HTML and works without JavaScript', a
     const html = await response.text();
     expect(html).toContain(organization.name);
     expect(html).toContain(organization.summary);
+    expect(html).toContain(`${organization.name} – Civil Portál</title>`);
     expect(html).toContain('noindex, nofollow');
     expect(html).toContain('og:description');
     await page.goto(path);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { events } from '../src/catalog/events';
+import { events, fixtureReferenceIso } from '../src/catalog/events';
 import { millisecondsUntilNextHungarianDay } from '../src/domain/event';
 
 test('every event profile is direct HTML, including past events', async ({ page, request }) => {
@@ -10,6 +10,7 @@ test('every event profile is direct HTML, including past events', async ({ page,
     expect(response.status(), path).toBe(200);
     const html = await response.text();
     expect(html).toContain(event.name);
+    expect(html).toContain(`${event.name} – Civil Portál</title>`);
     expect(html).toContain('og:title');
     expect(html).toContain('noindex, nofollow');
     await page.goto(path);
@@ -18,6 +19,7 @@ test('every event profile is direct HTML, including past events', async ({ page,
 });
 
 test('static featured and client search use identical fixture event dates', async ({ page }) => {
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   await page.goto('/');
   const featuredStart = await page.locator('.hub-section .result-card[data-start]').filter({ has: page.getByRole('link', { name: 'Online tanulókör' }) }).getAttribute('data-start');
   await page.goto('/search?type=events');
@@ -122,6 +124,7 @@ test('nearby choice on home defers permission; results use memory only', async (
 });
 
 test('denied nearby permission preserves other criteria and offers manual place', async ({ page, context }) => {
+  await page.clock.install({ time: new Date(fixtureReferenceIso) });
   await context.clearPermissions();
   await page.goto('/search?type=events&topic=kert&place=near');
   await page.getByRole('button', { name: 'A helyzetem használata' }).click();
