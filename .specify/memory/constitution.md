@@ -1,11 +1,11 @@
 <!--
 Sync Impact Report (temporary review note; remove before committing)
-- Version change: 1.1.0 -> 1.2.0 (new architecture decision record principle).
-- Modified principles: none; principles I-VI retain their existing obligations.
-- Added principles: VII. Brief Architecture Decision Records.
+- Version change: 1.2.0 -> 1.3.0 (new static-first rendering principle).
+- Modified principles: none; principles I-VII retain their existing obligations.
+- Added principles: VIII. Static-First Rendering.
 - Added sections: none.
 - Removed sections: none.
-- Modified sections: Development Workflow and Quality Gates (new ADR check).
+- Modified sections: none.
 - Follow-up TODOs: none.
 -->
 # Civil Portal Constitution
@@ -86,6 +86,24 @@ link to the earlier record it supersedes instead of rewriting that history. Keep
 to a few paragraphs or bullets and avoid duplicating feature plans. This preserves the
 reason for a choice without creating a second project manual.
 
+### VIII. Static-First Rendering
+
+- All public routes MUST be statically rendered or use Incremental Static Regeneration by
+  default.
+- Per-request server-side rendering MUST be explicitly opted into and justified by a
+  functional requirement.
+- Rendered public responses MUST be persisted using a platform-supported response cache.
+- Content-driven cache invalidation SHOULD take precedence over periodic regeneration.
+- User-specific and request-specific functionality SHOULD be isolated from publicly cached
+  route trees.
+- Cache hits MUST NOT trigger page rendering or page-level data fetching.
+- Cache behavior MUST be verified through production integration tests.
+- Custom caching infrastructure MUST NOT be introduced unless native platform capabilities
+  demonstrably fail to meet application requirements.
+
+These rules keep public pages fast and inexpensive to serve while making freshness and
+request-specific behavior explicit.
+
 ## Product and Architecture Constraints
 
 - The Kistelek district is the active pilot area. Registration is not geographically
@@ -141,4 +159,4 @@ plan, tasks, and delivered behavior against the current constitution and documen
 exception for maintainer approval. An exception MUST NOT silently weaken the trust or
 privacy boundaries above.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-11-01
+**Version**: 1.3.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-12-15
