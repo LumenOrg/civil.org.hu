@@ -30,7 +30,8 @@ try {
   cpSync(resolve(isolated, 'tests/fixtures/isr-probe-api.ts'), resolve(isolated, 'pages/api/__isr-probe.ts'));
   replace('pages/api/__isr-probe.ts', "from './isr-scenario'", "from '../../tests/fixtures/isr-scenario'");
 
-  replace('pages/o/[slug].tsx', 'revalidate: 3600 };', 'revalidate: process.env.ISR_PROBE_TOKEN ? 2 : 3600 };');
+  const organizationInterval = process.env.PORTAL_ISR_VERSION_TEST === '1' ? 3600 : 2;
+  replace('pages/o/[slug].tsx', 'revalidate: 3600 };', `revalidate: process.env.ISR_PROBE_TOKEN ? ${organizationInterval} : 3600 };`);
   replace('pages/e/[slug].tsx', 'revalidate: 900 };', 'revalidate: process.env.ISR_PROBE_TOKEN ? 2 : 900 };');
   replace('pages/index.tsx', 'revalidate: 900 };', 'revalidate: process.env.ISR_PROBE_TOKEN ? 2 : 900 };');
   for (const page of ['pages/o/[slug].tsx', 'pages/e/[slug].tsx']) {
