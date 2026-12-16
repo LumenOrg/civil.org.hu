@@ -96,3 +96,45 @@ The artifact test follows native route and `_app` build-manifest chunks, or vine
 | `/search` | 530,854 / 164,315 (530,854 / 163,788) | 500,119 / 156,944 (500,119 / 156,460) | 29 (29) |
 
 The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. Complete browser suites, fresh dual-runtime builds, and deployment packaging remain later gates. The retained-storage test now stages a 3600-second positive organization interval for the separately selected version/restart scenario, avoiding expiry during preview startup. Its revised multi-process/rebuild run is **not yet verified**; the earlier V3 result above used the two-second interval. From `apps/portal`, with installed dependencies and free ports 4173–4175, run `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`; expect 1/1 passing, zero replacement/restart page work, and 1/1 load/render under the new build ID. No remote resource is needed.
+
+## V5 — operational evidence and remote verification boundary (T031–T033)
+
+**V5 PASS for an evidence-led local operations report.** This checkpoint reuses the recorded G1–V4 results; no lifecycle experiment or browser suite was repeated. No application code, diagnostic route, telemetry, cache reset mechanism, or new test instrumentation was added.
+
+### How to read the existing local signals
+
+| Signal | What the recorded evidence supports | What it does not establish |
+|---|---|---|
+| `X-Vinext-Cache: MISS` / `HIT` in local Worker responses | The configured vinext cache path reported a miss or reuse for that response. Pair with the test-only counts to see whether page loading/rendering followed. | A regional edge hit/miss, a KV/R2 backing read, a Worker invocation count, or remote cache state. |
+| Test-only page loader and render counts | The number of measured page-data loads and page renders in the isolated local runs; fresh reuse, regeneration, failure retention/recovery, and local concurrency differences are recorded in V1–V3. | Worker invocations, storage operations, cross-isolate or cross-region work, or all possible user-specific response fields. |
+| Preview regeneration errors and response revisions | The forced local failure retained last-good content in the tested case; successful retry later served the revised HTML and navigation JSON. | A maximum stale duration, remote failure recovery, or atomic replacement across dependent route entries. |
+| Static asset request returning 200 and configured `runWorkerFirst` exclusions | The asset resolved successfully in the local preview and the routing exclusions remain configured. | That the request bypassed Worker execution; no Worker invocation counter was captured. |
+| Architecture and adapter documentation | KV lookups in this configured mode enter the Worker; KV has regional read caching and eventual consistency. These are documented platform properties, not measurements from this local run. | Actual per-request Worker, regional cache, or backing-store activity for a deployed request. |
+
+Therefore local observations separate **page work** (loader/render counters) from the adapter's reported **response status** (HIT/MISS). They do not split Worker invocation, regional cache, and persistent backing reads. The existing diagnostics are enough to support V5's local-vs-remote distinction; further measurement of those layers requires supported deployed observability and a separately authorized remote test. In particular, do not interpret a Worker HIT/MISS header as a regional cache result or infer zero Worker requests from a page-work count of 0/0.
+
+### Reused lifecycle evidence and open maintainer check
+
+The verified local lifecycle evidence is in the preceding sections: cold/fresh/regenerated organization and event entries and HTML/navigation JSON in V1/V2; retained simulated KV across a local preview restart and a changed local build ID in V1; stale delivery, failed regeneration and recovery, cold/expired concurrency, dependent-route convergence, and negative retry in V3; first-request `/search` reuse and the asset/404 status checks in V1; and targeted access, hydration, privacy, and artifact results in V4. The minimal adapter and actual-portal setup evidence remains in [research.md](./research.md) and [capability-record.md](./capability-record.md). Each is local unless the entry explicitly identifies a documented platform behavior; none proves remote publication safety.
+
+The revised 3600-second retained-storage/replacement-preview scenario documented at the end of V4 is **OPEN — maintainer run required**. Exact command, from `apps/portal`, with dependencies installed and ports 4173–4175 free:
+
+```sh
+PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'
+```
+
+Expected result is 1/1 passing, zero additional page loads/renders on the retained-storage replacement and restart previews, then 1/1 load/render under the changed build ID. No result is claimed until the maintainer runs it and reports the output. This check is local and does not close remote persistence or version-skew questions.
+
+### Later authorized remote protocol
+
+No remote deployment, resource, or publication-path test was run or authorized by this feature. Before a future test, the maintainer must authorize a disposable production-equivalent Worker and isolated test content, identify the selected KV namespace and observability available for Worker requests, regional reads, and storage operations, define safe stale-visibility limits for the test, and agree on cleanup. Do not use real publish/unpublish/delete/suspend transitions as fixtures.
+
+In that isolated environment, record the deployed build/version, request region/colo and instance where available, route revision, response status/headers, Worker invocations, page loads/renders, regeneration attempts, and independently supported cache/backing-store signals. Then:
+
+1. Warm one detail and one dependent route; request each from another instance and region. Establish whether a regional miss can reuse persistent backing data, and whether KV writes/negative lookups propagate. If the platform cannot expose a layer independently, record it as unobservable rather than inferring a hit.
+2. Change an isolated fixture and verify targeted invalidation/refresh for the detail, homepage browse/featured content, related organization/event pages, and any enabled listing, search, or sitemap projections. Test positive and negative entries, invalidation failure, retry/reconciliation, and removal visibility across regions. Record observed stale duration; require the agreed publication bound before considering safety established.
+3. Run old and new deployed build versions against the intended backing namespace. Verify cache identity, version skew behavior, fresh generation under the new build, and old-version/rollback behavior without assuming a local build-ID result generalizes.
+4. Exercise safe cache eviction and backing-store unavailability/recovery. Record which layer served each response and whether last-good content, regeneration, or an error resulted.
+5. Capture actual Worker, KV storage/read/write/delete, and any applicable platform usage/cost and retained-entry behavior for the test window; state the measurement period and account scope. Remove only the test resources/content after preserving results.
+
+**Production publication remains BLOCKED** until an upstream-supported mechanism demonstrates targeted positive and negative cache removal or refresh for the dependency graph, bounded stale visibility for unpublish/delete/suspend, cross-region propagation adequate to that bound, and retry/reconciliation after failed invalidation. The local `res.revalidate()` result, periodic fixture regeneration, successful builds, and this proposed protocol do not satisfy that gate. This is a future authorized verification plan, not evidence that remote behavior has passed.
