@@ -37,7 +37,7 @@ The public app uses the Next.js Pages Router and vinext's native KV-only adapter
 | Route | Rendering and regeneration eligibility |
 |---|---|
 | `/` | Static/ISR homepage, 900 seconds |
-| `/search` | Static search shell, scoped to the build; criteria and nearby search run in the browser |
+| `/search` | Static search shell scoped to the build, generated on first Worker request when absent. Criteria and nearby search run in the browser. |
 | `/o/[slug]` | Blocking on-demand ISR, 3600 seconds |
 | `/e/[slug]` | Blocking on-demand ISR, 900 seconds |
 | Missing organization or event | Cached 404, retry eligible after 60 seconds |
@@ -45,11 +45,11 @@ The public app uses the Next.js Pages Router and vinext's native KV-only adapter
 
 Intervals make entries eligible for regeneration; they do not bound stale visibility. The KV adapter scopes entries to a build ID; a new local build generated a fresh profile even with retained local storage. Entries may expire or be evicted, and old-version retention and rollback behavior need remote operational review. Search fixture data changes with a new build. Local KV survives a replacement preview when its state is retained; remote persistence, propagation, version skew, asset bypass, and operating cost remain unverified.
 
-Profiles and metadata work without JavaScript; query-specific results and Carbon controls require it. The home browse section links every fixture profile. Date-sensitive pages serialize a Budapest day snapshot and reconcile after hydration; without JavaScript a cached snapshot can show old grouping. The mock build is `noindex`, with no sitemap or Event structured data for fictional entries. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md), [ADR-0009](../../docs/adr/0009-static-public-not-found.md), and the [proposed cache ADR](../../docs/adr/0010-static-first-response-cache.md).
+Profiles and metadata work without JavaScript; query-specific results and Carbon controls require it. The home browse section links every fixture profile. Date-sensitive pages serialize a Budapest day snapshot and reconcile after hydration; without JavaScript a cached snapshot can show old grouping. The mock build is `noindex`, with no sitemap or Event structured data for fictional entries. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md), [ADR-0009](../../docs/adr/0009-static-public-not-found.md), and the accepted cache decision in [ADR-0010](../../docs/adr/0010-static-first-response-cache.md).
 
 For dedicated lifecycle checks, run one spec at a time from `apps/portal`, for example `node scripts/run-isr-tests.mjs tests/isr-freshness.spec.ts`; prefix `PORTAL_PREVIEW=worker` for local workerd. The runner builds an isolated instrumented copy. The retained-storage test is `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`. These commands need Chromium and free localhost preview ports. The [verification record](../../specs/007-static-first-isr-cache/verification.md) contains the full protocol and results.
 
-Production publication is blocked: periodic ISR and local invalidation do not prove timely removal of positive or negative entries and dependent pages across regions, or recovery after invalidation failure. A later authorized remote test must establish those properties, version behavior, storage retention, and costs before a publishing flow is safe.
+Production publication remains blocked pending cross-region proof of timely refresh or removal for positive and negative entries and dependent pages, with recovery after invalidation failure. The [publication safety gate](../../specs/007-static-first-isr-cache/verification.md#publication-dependencies-and-safety-gate) identifies the affected routes and required checks.
 
 ## Versions and changes
 

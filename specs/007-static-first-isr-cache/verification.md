@@ -1,4 +1,8 @@
-# Organization ISR vertical slice — 2026-12-15
+# Static-first ISR verification
+
+The [final acceptance verdict](#t040--final-acceptance-2026-12-16) follows the capability, lifecycle, regression, and packaging results.
+
+## Organization ISR vertical slice — 2026-12-15
 
 **T014 verdict: PASS for the local organization slice.** The later V1 and V2 results are recorded below.
 
@@ -7,7 +11,7 @@
 - The approved native KV-only adapter is configured in the portal's vinext and Cloudflare config. Existing `ASSETS`, `IMAGES`, and `runWorkerFirst` exclusions remain.
 - `/o/[slug]` uses empty `getStaticPaths` with blocking fallback. Eligible profiles return the existing narrow props with `revalidate: 3600`; missing profiles return `notFound` with `revalidate: 60`. The test runner stages a 2-second interval in a temporary app copy for focused expiry checks.
 - `rendering-policy.test.ts` failed against the pre-conversion organization `getServerSideProps` export (5 passed, 1 failed), then passed after conversion (6 passed). It documents the current event SSR and homepage freshness transitions as T019 and T016.
-- `pnpm --filter @civilportal/portal build` passed: typecheck, native Next.js Webpack build, and vinext/Vite build. Native classified `/o/[slug]` as SSG; vinext classified it as ISR. The vinext route summary displays `(60s)` for this route; its relationship to the positive 3600-second return value was not established by this short-interval test.
+- `pnpm --filter @civilportal/portal build` passed typecheck and both production builds. Native classified `/o/[slug]` as SSG and vinext classified it as ISR. V2 explains the vinext summary's `(60s)` label and records the positive 3600-second runtime policy.
 - Focused `tests/isr-organization.spec.ts` passed **1/1** against native production preview and **1/1** against local workerd, rebuilding each runtime for the test. The local-only probe requires `ISR_PROBE_TOKEN`; unauthenticated probe requests returned 404 in both previews.
 
 | Runtime | Cold load/render | Fresh-hit additional load/render | After controlled 2-second interval | Other assertions |
@@ -19,7 +23,7 @@ The focused test compares the first and immediate repeated HTML, reads the activ
 
 ## Limits
 
-At T014 these were local single-process measurements. The test had not exercised retained KV across restart or new-build isolation on this route. The later local checks are below. Failed or concurrent regeneration, regional propagation, remote persistence, production invalidation, and the full native/Worker regression suites remain outside V2. G1's separate probe remains the evidence for capabilities outside this slice. Production publication and removal safety remain open gates.
+T014 measured the organization slice in single-process local previews. V1 and the final local run cover retained storage and new-build isolation. V3 covers failed and concurrent regeneration. The final local run covers both full browser suites. V5 records the outstanding remote checks.
 
 ## V1 — organization, homepage, and static routes (T015–T017)
 
@@ -29,7 +33,7 @@ Run one ISR spec per build from `apps/portal`, for example `PORTAL_PREVIEW=worke
 
 - Organization: the existing focused test passed 1/1 in native preview and 1/1 in local workerd after a fresh build. The valid route recorded 1 load/1 render on first generation, 0/0 additional work on a fresh HTML and navigation-data hit, and totals of 2/2 after the test-only two-second interval. Metadata, hydration, browser navigation, JSON props, and invalid-slug 404 remained correct.
 - Retained KV: the organization-specific Worker check passed 1/1. `/o/kisteleki-kertbarat-kor` generated with 1 load/1 render; a second local preview process and its stop/start each served the same build ID with 0/0 local loads/renders from the retained `.cloudflare/state` KV. A subsequent vinext build produced a different build ID and generated this route with 1/1 work despite the retained state. This is local simulated storage evidence, not a remote cross-instance or region guarantee.
-- Homepage: `index.tsx` now returns `revalidate: 900` with its existing selectors and prop shape. The focused homepage test passed 1/1 in each runtime, checking the initial featured/browse content, a post-interval +1 load/+1 render, and a following fresh response with +0/+0 work. Workerd may serve a build-seeded homepage snapshot: one initial diagnostic reset yielded 0/0 server counts, so the test measures deltas instead of treating reset counters as proof of a cold entry. A normal-build local Worker first response was 200 `MISS` with `s-maxage=900`. The established `hub.spec.ts` passed 2/2 in each runtime. Content revision testing is deferred to T021.
+- Homepage: `index.tsx` now returns `revalidate: 900` with its existing selectors and prop shape. The focused homepage test passed 1/1 in each runtime, checking the initial featured/browse content, a post-interval +1 load/+1 render, and a following fresh response with +0/+0 work. Workerd may serve a build-seeded homepage snapshot: one initial diagnostic reset yielded 0/0 server counts, so the test measures deltas instead of treating reset counters as proof of a cold entry. A normal-build local Worker first response was 200 `MISS` with `s-maxage=900`. The established `hub.spec.ts` passed 2/2 in each runtime. V3 records the controlled content-revision test.
 - Search and shell: `static-routes.spec.ts` passed 2/2 in each runtime. In a fresh local Worker build, the first queried `/search` returned `X-Vinext-Cache: MISS`, and an equivalent query returned `HIT` with identical public HTML. Client-side criteria/results still worked. `/404` and unmatched top-level/nested paths returned 404, and a generated `/_next/static/` asset returned 200. The earlier G1 probe remains the count evidence for the approved native generic 404 render exception; these application checks verify status/presentation, not Worker-bypass counts for assets.
 
 ## V2 — event profiles (T018–T020)
@@ -38,10 +42,10 @@ Run one ISR spec per build from `apps/portal`, for example `PORTAL_PREVIEW=worke
 
 - Event: the focused test passed 1/1 in native and 1/1 in workerd. First generation recorded 1 load/1 render; the immediate HTML and `/_next/data/` requests added 0/0. Initial title, Open Graph description, noindex, browser navigation/hydration, event JSON props, reference day, and invalid-event 404 passed.
 - Organization: the focused native and workerd tests passed again after event migration, with first 1/1, fresh +0/+0, and test-only regeneration total 2/2. No detail path list is enumerated at build time.
-- A normal vinext build passed without the staged probe; `GET /api/__isr-probe` returned 404. Its static client import graph contained zero fixture organization/event IDs in the organization and event route chunks (7 and 6 static chunks respectively); the event route retains only the existing `CalendarExport` direct dynamic import. Native route and `_app` build-manifest chunks likewise contained no fixture catalog ID sentinels. Full artifact-size comparison is reserved for T029.
+- A normal vinext build passed without the staged probe; `GET /api/__isr-probe` returned 404. Its static client import graph contained zero fixture organization/event IDs in the organization and event route chunks (7 and 6 static chunks respectively); the event route retains only the existing `CalendarExport` direct dynamic import. Native route and `_app` build-manifest chunks likewise contained no fixture catalog ID sentinels. V4 and the final local run record the artifact-size comparison.
 - The vinext summary prints `(60s)` for both detail routes because its source-report scanner takes the first `getStaticProps` return branch, which is the negative 404 result. Installed `pages-page-data.js` resolves revalidation from each actual result for cache writes. A normal-build local Worker response confirmed valid organization `s-maxage=3600`, valid event `s-maxage=900`, and missing organization `s-maxage=60`; each first response was a cache `MISS`. The summary mismatch is diagnostic only; no runtime fix was needed.
 
-Checks at this checkpoint: typecheck passed; `vinext check` reported 8 supported, 0 issues; Vitest passed 56/56 (including route policy 6/6); normal native Webpack and vinext builds passed; focused native and Worker Playwright runs above passed. The `pnpm` launcher could not verify its registry signature in this environment, so these checks used the installed project binaries without changing dependencies or the lockfile. Full browser suites, clean-checkout installation, dry run, failure/concurrency and content-revision cases, remote KV behavior, publication invalidation, and manual accessibility checks remain for later tasks. No remote resource was provisioned or deployed.
+Checks at this checkpoint: typecheck passed; `vinext check` reported 8 supported, 0 issues; Vitest passed 56/56 (including route policy 6/6); normal native Webpack and vinext builds passed; focused native and Worker Playwright runs above passed. The `pnpm` launcher could not verify its registry signature in this environment, so these checks used the installed project binaries without changing dependencies or the lockfile. The final local run records the frozen installation, full suites, and packaging dry run.
 
 ## V3 — controlled fixture freshness and publication boundary (T021–T025)
 
@@ -55,7 +59,7 @@ The dependent-route case changed a featured event and its organizer in one runni
 
 The `isr-negative.spec.ts` same-version publication fixture passed **1/1 in workerd and 1/1 in native**. An unknown organization returned 404 with 1 loader attempt/0 profile renders; a fresh repeat and an immediate post-publication request remained cached 404 with no further loader work. After the controlled two-second retry interval and a triggering request, it became 200 with matching HTML/JSON organization name and totals of 2 loads/1 render. Observed time from test publication to first 200 was **2249 ms in workerd** and **2243 ms in native**. The production route's 60-second negative setting is checked by the route-policy test; the local run substituted two seconds to exercise retry eligibility. Neither interval is a hard visibility bound: no request, failed regeneration, and remote KV propagation can extend staleness.
 
-Checks in this V3 pass: portal `tsc --noEmit` passed; `vitest run src/rendering-policy.test.ts` passed 6/6; the two V3 specs passed 3/3 tests in each of native and workerd previews. The existing organization, event, and homepage focused ISR checks passed 1/1 each on workerd through the temporary-copy runner; the existing retained-KV/replacement-preview/new-build check passed 1/1 there as well. The ordinary workerd `static-routes.spec.ts` passed 2/2. `git diff --check` passed, and the primary app has no staged probe API or scenario module. Full native/Worker browser suites and remote checks are later tasks, not V3 results.
+Checks in this V3 pass: portal `tsc --noEmit` passed; `vitest run src/rendering-policy.test.ts` passed 6/6; the two V3 specs passed 3/3 tests in each of native and workerd previews. The existing organization, event, and homepage focused ISR checks passed 1/1 each on workerd through the temporary-copy runner; the existing retained-KV/replacement-preview/new-build check passed 1/1 there as well. The ordinary workerd `static-routes.spec.ts` passed 2/2. `git diff --check` passed, and the primary app has no staged probe API or scenario module. The final local run below records the full browser suites.
 
 | Behavior | Demonstrated here or earlier | Unsupported or still unverified |
 |---|---|---|
@@ -95,7 +99,7 @@ The artifact test follows native route and `_app` build-manifest chunks, or vine
 | `/e/[slug]` | 519,905 / 160,795 (519,804 / 160,246) | 389,346 / 124,703 (389,285 / 124,314) | 587 (587) |
 | `/search` | 530,854 / 164,315 (530,854 / 163,788) | 500,119 / 156,944 (500,119 / 156,460) | 29 (29) |
 
-The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. Complete browser suites, fresh dual-runtime builds, and deployment packaging remain later gates. The retained-storage test now stages a 3600-second positive organization interval for the separately selected version/restart scenario, avoiding expiry during preview startup. At V4 its revised multi-process/rebuild run was not yet verified; the earlier V3 result above used the two-second interval. The final run below verifies the revised scenario. From `apps/portal`, with installed dependencies and free ports 4173–4175, run `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`; expect 1/1 passing, zero replacement/restart page work, and 1/1 load/render under the new build ID. No remote resource is needed.
+The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. V4 also revised the retained-storage scenario to use the 3600-second organization interval so the entry stays fresh during preview startup. The [final local run](#t034t037-final-local-verification--2026-12-16) covers that revision, both full browser suites, fresh production builds, and packaging.
 
 ## V5 — operational evidence and remote verification boundary (T031–T033)
 
@@ -113,17 +117,11 @@ The targeted tests cover HTTP status, metadata, initial HTML, automated axe chec
 
 Therefore local observations separate **page work** (loader/render counters) from the adapter's reported **response status** (HIT/MISS). They do not split Worker invocation, regional cache, and persistent backing reads. The existing diagnostics are enough to support V5's local-vs-remote distinction; further measurement of those layers requires supported deployed observability and a separately authorized remote test. In particular, do not interpret a Worker HIT/MISS header as a regional cache result or infer zero Worker requests from a page-work count of 0/0.
 
-### Reused lifecycle evidence and open maintainer check
+### Reused lifecycle evidence and completed retained-storage check
 
 The verified local lifecycle evidence is in the preceding sections: cold/fresh/regenerated organization and event entries and HTML/navigation JSON in V1/V2; retained simulated KV across a local preview restart and a changed local build ID in V1; stale delivery, failed regeneration and recovery, cold/expired concurrency, dependent-route convergence, and negative retry in V3; first-request `/search` reuse and the asset/404 status checks in V1; and targeted access, hydration, privacy, and artifact results in V4. The minimal adapter and actual-portal setup evidence remains in [research.md](./research.md) and [capability-record.md](./capability-record.md). Each is local unless the entry explicitly identifies a documented platform behavior; none proves remote publication safety.
 
-The revised 3600-second retained-storage/replacement-preview scenario documented at the end of V4 is **OPEN — maintainer run required**. Exact command, from `apps/portal`, with dependencies installed and ports 4173–4175 free:
-
-```sh
-PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'
-```
-
-Expected result is 1/1 passing, zero additional page loads/renders on the retained-storage replacement and restart previews, then 1/1 load/render under the changed build ID. The agent-executed result is recorded in the final verification section below. This check is local and does not close remote persistence or version-skew questions.
+The revised 3600-second scenario passed **1/1 in the final local workerd run**. Replacement and restart previews served identical HTML with the original build ID, `HIT`, and 0/0 page loads/renders. A changed build ID generated the expected page with 1/1 load/render. The final local verification records the command and worktree. Deployed persistence and version skew remain unverified.
 
 ### Later authorized remote protocol
 
@@ -235,8 +233,36 @@ Artifact measurements (bytes, initial JS raw / gzip / serialized props), produce
 | `/e/kozossegi-kertnap` | 519905 / 160796 / 587 | 389346 / 124703 / 587 |
 | `/search` | 530854 / 164316 / 29 | 500119 / 156944 / 29 |
 
-Against the V4 table above, native gzip is one byte larger for each route; all other numbers match. Against the pre-ISR baseline linked above, props are unchanged, raw JS changes are at most 101 bytes per route, and gzip changes are 390–573 bytes; search raw JS is unchanged. These are build/tooling-dependent samples, not fixed budgets. No complete fixture catalog appeared in a profile graph.
+Against the V4 table above, native gzip is one byte larger for each route; all other numbers match. Against the pre-ISR baseline linked above, props are unchanged, raw JS changes are at most 101 bytes per route, and gzip increases are 389–573 bytes; search raw JS is unchanged. These are build/tooling-dependent samples, not fixed budgets. No complete fixture catalog appeared in a profile graph.
 
 Finally, `pnpm deploy:dry-run` from the isolated root passed, building its own package and reading **41 assets**, with **1397.39 KiB / 493.16 KiB gzip** upload estimate and `VINEXT_KV_CACHE` (KV Namespace), `IMAGES` (Images), and `ASSETS` (Assets) bindings. It exited at `--dry-run`; no upload or resource provisioning occurred.
 
-These are local results. Manual assistive-technology testing, deployed persistence, regional behavior, version skew, operational cost, and production publication safety remain open. The publication gate above is unchanged; T040's readiness audit has not been performed.
+## T040 — Final acceptance (2026-12-16)
+
+**READY to merge the fixture-backed Pages Router ISR architecture.** G1 and V1–V5 establish native adapter fit, zero extra page work on tested fresh hits, correct regeneration and failure behavior, and preservation of the public app. The final clean-worktree run establishes native and local workerd regression parity and validates packaging. The reviewed source at `23c5e7a` matches the tested production source at `ba4b197`. The only test change between those revisions is the homepage framework-flag normalization, which matches the correction verified in both runtimes.
+
+**Remote operational behavior remains UNVERIFIED.** Deployed cross-instance and regional reuse, independent edge and backing-store activity, Worker invocation counts and asset bypass, remote query reuse, invalidation propagation, eviction and availability, version skew and rollback, retention, and billed usage need the later authorized V5 protocol. Build-ID scoping and KV consistency describe the installed adapter and documented platform. The changed-build and retained-storage observations apply to local workerd.
+
+**Production publication safety remains BLOCKED.** The isolated KV `res.revalidate()` probe changed a subsequent visitor response locally. Production requires targeted positive and negative entry refresh or removal across the dependency graph, cross-region verification of bounded stale visibility for unpublish/delete/suspend, and retry or reconciliation after invalidation failure. The fixture intervals govern eligibility for another attempt. The current search catalog changes with the build.
+
+| Acceptance criteria | Evidence and scope |
+|---|---|
+| SC-001 | The approved route matrix and 6/6 rendering-policy tests cover each current page, blocking detail fallback, and eligibility values. The native generic 404 is the approved request-time exception. |
+| SC-002–003 | V1/V2 measured 1 load and 1 render for each previously unbuilt detail, then +0/+0 for repeated HTML and Pages JSON. V1 measured +0/+0 for a fresh homepage after regeneration and query-equivalent static search reuse via Worker HIT and identical shell HTML. The generic 404 follows its separate policy. |
+| SC-004 | The final retained-storage workerd scenario passed with zero page work after replacement and restart. Distributed reuse remains open. |
+| SC-005–006 | V3 and the final dedicated runs exercise controlled expiry and converging HTML/JSON for home and both details, last-good 200 during a loader failure, recovery, and correct concurrent cold/expired responses. The observed cold duplication in workerd is a native coordination limit. |
+| SC-007 | Both invalid detail families return 404. The controlled formerly unknown organization became available after a triggered retry in both previews, around 2.25 seconds with a two-second test interval. The application uses 60-second retry eligibility. |
+| SC-008 | V4 sampled shared HTML and Pages JSON for all four route families and checked for precise coordinates and a request-cookie sentinel. The loaders serialize only existing public fixture fields and the applicable date snapshot. |
+| SC-009 | The final suites passed 56/56 Vitest and 47/47 Playwright in each of native and workerd. They cover cached previous-day hydration, Budapest midnight and DST behavior, no-JavaScript discovery, metadata, search/history, calendar export, keyboard/focus, automated accessibility, and browser errors. Manual assistive-technology testing and formal conformance remain unverified. |
+| SC-010–011 | Both production artifact checks preserved narrow profile graphs and prop sizes. The four-route raw/gzip comparison, frozen install, both production builds, and validated dry-run package are recorded above. |
+| SC-012–013 | The lifecycle findings, remote protocol, and publication boundary above describe the evidence available for each claim. The [route policy and rationale](./plan.md#phase-1-design-and-route-policy), [invalidation comparison](./research.md#decision-5-pages-router-content-driven-invalidation-is-a-production-gate), [portal README](../../apps/portal/README.md#rendering-and-caching), and [ADR-0010](../../docs/adr/0010-static-first-response-cache.md) record the operating decision and tradeoffs. |
+
+The [public response contract](./contracts/public-responses.md) is supported by the recorded 200 responses and initial content for home, search, and eligible profiles, their metadata and robots policy, valid profile navigation and regeneration data, Hungarian recovery pages, and a successfully served versioned asset. T040 also used the existing clean-worktree build artifacts to check two uncovered response cases. In both local production previews, unknown organization and event navigation URLs returned HTTP 404 with `{"notFound":true}` for the active build ID, and a missing `/_next/static/` asset returned HTTP 404. This was a targeted HTTP check without a rebuild or suite rerun.
+
+## T041 — Architectural review (2026-12-16)
+
+Reviewed the complete feature diff from `develop` at `d7bd7f1` to `feature/isr` at `23c5e7a`, plus the final documentation edits, against [Constitution 1.4.0](../../.specify/memory/constitution.md), the [implementation plan](./plan.md), and the accepted [Pages Router decision](../../docs/adr/0006-nextjs-vinext-migration.md).
+
+- **Static-first rendering and proportionality (IV, VIII).** The implementation changes three existing page loaders and wires one supported cache binding into vinext. Both detail routes use empty blocking path lists and typed Pages Router APIs with the existing prop types. The existing public selectors, narrow props, calendar snapshots, search shell, native 404, asset exclusions, and separate coming-soon deployment retain their roles. The lockfile and dependency declarations are unchanged. Cache identity, persistence, and revalidation stay with the native adapter.
+- **Access and trust boundaries (I–III, VI).** The rendering change retains Carbon UI and existing navigation, with browser and artifact evidence for public behavior and data boundaries. Shared responses use public fixtures and contain no request inputs. The temporary-copy test runner stages the probe endpoint, mutable fixtures, and short intervals only for dedicated runs. A normal build has no probe route or token binding, and page-work counters are inactive. Publication remains outside the adopted scope.
+- **Evidence and decision (V, VII).** Measured runtime reuse, recovery, browser regressions, and artifact results support accepting [ADR-0010](../../docs/adr/0010-static-first-response-cache.md) for the fixture-backed portal. The [portal README](../../apps/portal/README.md#rendering-and-caching) links to the accepted decision. The maintainer-approved native generic 404 is the sole per-request rendering exception. Production integration and publication obligations remain open under Principles V and VIII.
