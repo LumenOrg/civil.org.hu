@@ -20,3 +20,4 @@ test-results/
 
 # Docusaurus generated state
 .docusaurus/
+/apps/docs/docs/changelog/
