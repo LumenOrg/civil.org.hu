@@ -41,8 +41,8 @@ The preferred KV-only Pages entry yielded matching HTML and navigation-data revi
 
 ## Publication dependency graph for future production
 
-- Organization update/unpublish/delete/suspend affects `/o/{slug}`, the homepage if featured, and event pages that show its name/link where applicable.
-- Event update/unpublish/delete/suspend affects `/e/{slug}`, related organization archives, and the homepage if featured.
+- Organization publish/update/unpublish/delete/suspend affects `/o/{slug}`, the homepage's complete demonstration browse index (and featured section when applicable), and event pages that show its name/link where applicable.
+- Event publish/update/unpublish/delete/suspend affects `/e/{slug}`, related organization archives, and the homepage's complete demonstration browse index (and featured section when applicable).
 - Publish of a formerly unknown slug must clear or outlive a negative 404 entry and refresh dependent browse/search projections.
 - Future listings and sitemap inherit these dependencies when implemented. Current `/search` is a client-side fixture bundle and changes only with a new build.
 

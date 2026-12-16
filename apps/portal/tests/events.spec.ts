@@ -106,6 +106,57 @@ test('organization events move from upcoming to past on the open page', async ({
   await expect(page.locator('[data-upcoming-section]').getByRole('link', { name: events[0].name })).toHaveCount(0);
 });
 
+test('cached prior-day HTML hydrates and reconciles featured and organization events after restoration', async ({ page, request, browser }) => {
+  const paths = ['/', '/o/kisteleki-kertbarat-kor'];
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  const snapshots = new Map<string, string>();
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    const data = html.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)?.[1];
+    if (!data) throw new Error('Expected serialized page snapshot');
+    const day = JSON.parse(data).props.pageProps.referenceDay as string;
+    expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    snapshots.set(path, html);
+  }
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJs.newPage();
+  await noJsPage.route('**/*', async (route) => {
+    const snapshot = snapshots.get(new URL(route.request().url()).pathname);
+    if (route.request().isNavigationRequest() && snapshot) await route.fulfill({ status: 200, contentType: 'text/html', body: snapshot });
+    else await route.continue();
+  });
+  for (const path of paths) {
+    await noJsPage.goto(path);
+    await expect(noJsPage.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(noJsPage.getByRole('link', { name: 'Közösségi kertnap' }).first()).toBeAttached();
+  }
+  await noJs.close();
+  await page.route('**/*', async (route) => {
+    const snapshot = snapshots.get(new URL(route.request().url()).pathname);
+    if (route.request().isNavigationRequest() && snapshot) await route.fulfill({ status: 200, contentType: 'text/html', body: snapshot });
+    else await route.continue();
+  });
+  await page.clock.install({ time: new Date('2027-12-31T12:00:00Z') });
+  for (const path of paths) {
+    const serialized = snapshots.get(path)?.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)?.[1];
+    if (!serialized) throw new Error('Expected serialized page snapshot');
+    expect(JSON.parse(serialized).props.pageProps.referenceDay < '2027-12-31').toBe(true);
+    await page.goto(path);
+    if (path === '/') await expect(page.locator('[data-mode="featured"]').getByRole('link', { name: 'Közösségi kertnap' })).toHaveCount(0);
+    else await expect(page.locator('[data-past-section]').getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();
+    await page.clock.setFixedTime(new Date(fixtureReferenceIso));
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+    if (path === '/') await expect(page.locator('[data-mode="featured"]').getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();
+    else await expect(page.locator('[data-upcoming-section]').getByRole('link', { name: 'Közösségi kertnap' })).toBeVisible();
+    await page.clock.setFixedTime(new Date('2027-12-31T12:00:00Z'));
+  }
+  expect(errors).toEqual([]);
+});
+
 test('nearby choice on home defers permission; results use memory only', async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 46.472, longitude: 19.979 });
@@ -119,6 +170,19 @@ test('nearby choice on home defers permission; results use memory only', async (
   await expect(page.locator('.results-section').getByRole('link', { name: 'Kisteleki Kertbarát Kör' })).toBeVisible();
   const browserState = await page.evaluate(() => ({ url: location.href, local: JSON.stringify(localStorage), session: JSON.stringify(sessionStorage), cookies: document.cookie }));
   expect(JSON.stringify(browserState)).not.toMatch(/46\.472|19\.979|latitude|longitude/);
+  for (const path of ['/', '/search?place=near', '/o/kisteleki-kertbarat-kor', '/e/kozossegi-kertnap']) {
+    const headers = { Cookie: 'v4_private_marker=personal-sentinel' };
+    const response = await context.request.get(path, { headers });
+    const html = await response.text();
+    expect(html).not.toMatch(/46\.472|19\.979|"latitude"|"longitude"|personal-sentinel/);
+    const serialized = html.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)?.[1];
+    if (!serialized) throw new Error('Expected Pages Router data');
+    const data = JSON.parse(serialized);
+    const jsonPath = path === '/' ? '/index.json' : `${path.split('?')[0]}.json`;
+    const navigation = await context.request.get(`/_next/data/${data.buildId}${jsonPath}`, { headers });
+    expect(navigation.status()).toBe(200);
+    expect(await navigation.text()).not.toMatch(/46\.472|19\.979|"latitude"|"longitude"|personal-sentinel/);
+  }
   await page.reload();
   await expect(page.getByRole('button', { name: 'A helyzetem használata' })).toBeVisible();
 });

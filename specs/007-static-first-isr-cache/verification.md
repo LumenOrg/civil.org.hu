@@ -73,9 +73,26 @@ The dependency graph in [data-model.md](./data-model.md#publication-dependency-g
 
 | Future content transition | Public routes and projections that must be refreshed or removed |
 |---|---|
-| Organization publish/update | `/o/{slug}`, homepage when featured, event pages showing its name/link, and future listing/search/sitemap projections; a formerly unknown slug also has a negative 404 entry. |
-| Organization unpublish/delete/suspend | Remove the organization detail and all featured, event-link, and future listing/search/sitemap visibility, including any retained positive cache entry. |
-| Event publish/update | `/e/{slug}`, related organization archives, homepage when featured, and future listing/search/sitemap projections; a formerly unknown slug also has a negative 404 entry. |
+| Organization publish/update | `/o/{slug}`, homepage browse index and featured section when applicable, event pages showing its name/link, and future listing/search/sitemap projections; a formerly unknown slug also has a negative 404 entry. |
+| Organization unpublish/delete/suspend | Remove the organization detail and homepage browse index, featured, event-link, and future listing/search/sitemap visibility, including any retained positive cache entry. |
+| Event publish/update | `/e/{slug}`, related organization archives, homepage browse index and featured section when applicable, and future listing/search/sitemap projections; a formerly unknown slug also has a negative 404 entry. |
 | Event unpublish/delete/suspend | Remove the event detail and related organization/homepage/future projection visibility, including any retained positive cache entry. |
 
 **BLOCKED for production publication:** targeted cross-region invalidation, negative and positive entry removal, bounded stale visibility for unpublish/delete/suspend, and retry/reconciliation after failed invalidation have no demonstrated production mechanism. Workers KV's eventual consistency prevents the local `res.revalidate()` result or periodic fixture ISR from proving those safety properties. The current `/search` fixture catalog changes only with a new build, as the data model notes. A future publication system must satisfy the full dependency graph before live content transitions can be considered safe. V3 does not resolve distributed KV consistency or authorize remote infrastructure.
+
+## V4 — access, interactions, and production boundaries (T026–T030)
+
+**V4 PASS for the targeted local browser and artifact checks.** Using the existing native and Worker production builds, the agent ran the 11 V4-specific Playwright files (`hub`, `events`, `calendar-eligibility`, `calendar-accessibility`, `calendar-all-day`, `search`, `browse`, `profile-artifacts`, `accessibility`, `not-found`, and `runtime-errors`): **33/33 native and 33/33 local workerd**. A separate rerun of the strengthened privacy case passed 1/1 in each runtime. These are targeted runs, not the complete suites or fresh builds. Typecheck passed, and `vitest run src/rendering-policy.test.ts` passed 6/6.
+
+The cached-day case captures actual generated HTML and replays the same snapshot with JavaScript disabled and with a browser clock on a later Budapest day. It checks initial content, hydration without console/page errors, featured and organization grouping, and `pageshow` reconciliation. Existing cases exercise midnight, eligibility, timed and all-day iCalendar downloads, keyboard operation and focus restoration. Search/history and no-JavaScript browse remain covered. A geolocation case checks URL, browser storage and cookies, plus HTML and navigation JSON for four routes, for the supplied coordinates and a request-cookie sentinel. These samples do not prove the absence of every conceivable user-specific field.
+
+The artifact test follows native route and `_app` build-manifest chunks, or vinext's static manifest imports, and searches profile graphs and representative props for complete fixture catalog IDs. It measures each initial JS file raw and independently gzipped and minified serialized props, using the same method as the [pre-ISR baseline](../004-nextjs-vinext-migration/quickstart.md#final-pre-isr-baseline-verification-2026-12-15). Values are bytes; profile props vary by entity, and gzip output can vary with tooling. The existing outputs were inspected without rebuilding.
+
+| Route | Native raw / gzip (baseline) | Worker raw / gzip (baseline) | Props (baseline) |
+|---|---:|---:|---:|
+| `/` | 524,672 / 162,080 (524,571 / 161,508) | 478,718 / 150,551 (478,664 / 150,026) | 3,328 (3,328) |
+| `/o/[slug]` | 517,761 / 160,005 (517,662 / 159,448) | 388,608 / 124,422 (388,548 / 124,031) | 1,048 (1,048) |
+| `/e/[slug]` | 519,905 / 160,795 (519,804 / 160,246) | 389,346 / 124,703 (389,285 / 124,314) | 587 (587) |
+| `/search` | 530,854 / 164,315 (530,854 / 163,788) | 500,119 / 156,944 (500,119 / 156,460) | 29 (29) |
+
+The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. Complete browser suites, fresh dual-runtime builds, and deployment packaging remain later gates. The retained-storage test now stages a 3600-second positive organization interval for the separately selected version/restart scenario, avoiding expiry during preview startup. Its revised multi-process/rebuild run is **not yet verified**; the earlier V3 result above used the two-second interval. From `apps/portal`, with installed dependencies and free ports 4173–4175, run `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`; expect 1/1 passing, zero replacement/restart page work, and 1/1 load/render under the new build ID. No remote resource is needed.
