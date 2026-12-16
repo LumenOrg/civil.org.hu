@@ -99,6 +99,7 @@ test('organization KV survives a replacement preview and isolates a new build', 
   const original = await request.get(retainedPath);
   expect(original.status()).toBe(200);
   const originalHtml = await original.text();
+  expect(originalHtml).toContain('Kisteleki Kertbarát Kör');
   const originalBuildId = buildId(originalHtml);
   expect(await (await request.get(retainedProbe, { headers: authorization })).json()).toEqual({ loads: 1, renders: 1 });
 
@@ -106,7 +107,10 @@ test('organization KV survives a replacement preview and isolates a new build', 
   try {
     const reused = await request.get(`http://127.0.0.1:4174${retainedPath}`);
     expect(reused.status()).toBe(200);
-    expect(buildId(await reused.text())).toBe(originalBuildId);
+    expect(reused.headers()['x-vinext-cache']).toBe('HIT');
+    const reusedHtml = await reused.text();
+    expect(reusedHtml).toBe(originalHtml);
+    expect(buildId(reusedHtml)).toBe(originalBuildId);
     expect(await (await request.get(`http://127.0.0.1:4174${retainedProbe}`, { headers: authorization })).json())
       .toEqual({ loads: 0, renders: 0 });
   } finally { await stopPreview(replacement); }
@@ -115,7 +119,10 @@ test('organization KV survives a replacement preview and isolates a new build', 
   try {
     const persisted = await request.get(`http://127.0.0.1:4174${retainedPath}`);
     expect(persisted.status()).toBe(200);
-    expect(buildId(await persisted.text())).toBe(originalBuildId);
+    expect(persisted.headers()['x-vinext-cache']).toBe('HIT');
+    const persistedHtml = await persisted.text();
+    expect(persistedHtml).toBe(originalHtml);
+    expect(buildId(persistedHtml)).toBe(originalBuildId);
     expect(await (await request.get(`http://127.0.0.1:4174${retainedProbe}`, { headers: authorization })).json())
       .toEqual({ loads: 0, renders: 0 });
   } finally { await stopPreview(restarted); }
@@ -127,7 +134,9 @@ test('organization KV survives a replacement preview and isolates a new build', 
   try {
     const isolated = await request.get(`http://127.0.0.1:4175${retainedPath}`);
     expect(isolated.status()).toBe(200);
-    expect(buildId(await isolated.text())).not.toBe(originalBuildId);
+    const isolatedHtml = await isolated.text();
+    expect(isolatedHtml).toContain('Kisteleki Kertbarát Kör');
+    expect(buildId(isolatedHtml)).not.toBe(originalBuildId);
     expect(await (await request.get(`http://127.0.0.1:4175${retainedProbe}`, { headers: authorization })).json())
       .toEqual({ loads: 1, renders: 1 });
   } finally { await stopPreview(nextBuild); }

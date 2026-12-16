@@ -138,3 +138,69 @@ In that isolated environment, record the deployed build/version, request region/
 5. Capture actual Worker, KV storage/read/write/delete, and any applicable platform usage/cost and retained-entry behavior for the test window; state the measurement period and account scope. Remove only the test resources/content after preserving results.
 
 **Production publication remains BLOCKED** until an upstream-supported mechanism demonstrates targeted positive and negative cache removal or refresh for the dependency graph, bounded stale visibility for unpublish/delete/suspend, cross-region propagation adequate to that bound, and retry/reconciliation after failed invalidation. The local `res.revalidate()` result, periodic fixture regeneration, successful builds, and this proposed protocol do not satisfy that gate. This is a future authorized verification plan, not evidence that remote behavior has passed.
+
+## T034–T037 maintainer verification handoff — pending
+
+Run the following sequentially; stop at the first failure and report it. These commands exercise the current tracked working-tree changes in an isolated clone without cleaning the active tree. They do not execute T038 or authorize deployment. Prerequisites: Node.js compatible with the lockfile (the previous baseline used Node 24), pnpm 12.16.1, Git, network or a populated pnpm store, Playwright Chromium and its OS dependencies, free localhost ports 4173–4175, and sufficient temporary disk space. Install Chromium with `pnpm --filter @civilportal/portal exec playwright install chromium` after installation if needed. No Cloudflare account or remote resources are required. Allow local preview processes to bind localhost.
+
+From the **active repository root**, in zsh or bash:
+
+```sh
+set -e
+set -o pipefail
+git status --short
+git diff --binary HEAD > /tmp/civil-isr-verification.patch
+test -s /tmp/civil-isr-verification.patch
+CHECKOUT=$(mktemp -d /tmp/civil-isr-checkout.XXXXXX)
+git clone --no-hardlinks --no-local . "$CHECKOUT"
+cd "$CHECKOUT"
+git apply --check /tmp/civil-isr-verification.patch
+git apply /tmp/civil-isr-verification.patch
+git status --short
+node --version
+pnpm --version
+shasum -a 256 pnpm-lock.yaml
+pnpm install --frozen-lockfile
+shasum -a 256 pnpm-lock.yaml
+git diff --exit-code -- pnpm-lock.yaml
+```
+
+The clone is clean at HEAD before applying the tracked patch; review `git status --short` in the active tree first. The patch excludes untracked files: if any are required for verification, stop and include them deliberately before proceeding. The two lockfile hashes must match and the final lockfile diff must be empty. If a cross-volume store causes import problems, rerun installation with `pnpm install --frozen-lockfile --package-import-method=copy --store-dir <existing-pnpm-store>` and report that option. Keep the checkout and logs until results have been reviewed.
+
+From the **isolated checkout root**, run the following. The two ordinary Playwright runs each build their respective production application before starting their preview; their build output supplies the native Webpack and vinext build evidence, so no separate duplicate builds are needed. The artifact test in each suite inspects the corresponding manifest and profile import graphs and prints four JSON measurements. Other existing suite tests exercise initial HTML, metadata, navigation JSON, static assets and browser errors.
+
+```sh
+pnpm --filter @civilportal/portal typecheck
+pnpm --filter @civilportal/portal exec vinext check
+pnpm --filter @civilportal/portal test
+pnpm --filter @civilportal/portal test:e2e 2>&1 | tee /tmp/civil-isr-native-e2e.log
+PORTAL_PREVIEW=worker pnpm --filter @civilportal/portal test:e2e 2>&1 | tee /tmp/civil-isr-worker-e2e.log
+```
+
+Expect successful typecheck, no unsupported vinext route APIs, and passing complete Vitest and ordinary Playwright suites. Compare counts and failures with the pre-ISR 50 Vitest / 43 native / 43 Worker baseline; counts may increase. Preserve the artifact JSON lines for `/`, `/o/kisteleki-kertbarat-kor`, `/e/kozossegi-kertnap`, and `/search` from both logs. Compare their raw/gzip JS and prop bytes with the V4 table above and the [pre-ISR baseline](../004-nextjs-vinext-migration/quickstart.md#final-pre-isr-baseline-verification-2026-12-15); profile graphs and sampled props must not contain either complete fixture catalog. Investigate unexpected changes rather than treating byte counts as a fixed budget.
+
+From **`$CHECKOUT/apps/portal`**, run each dedicated ISR spec separately in each runtime. The runner creates a fresh temporary app and build per spec; ordinary Playwright intentionally excludes these files. The replacement-preview scenario is skipped in the normal organization runs and executed separately below.
+
+```sh
+cd "$CHECKOUT/apps/portal"
+for spec in tests/isr-event.spec.ts tests/isr-freshness.spec.ts tests/isr-home.spec.ts tests/isr-negative.spec.ts tests/isr-organization.spec.ts; do
+  env -u PORTAL_PREVIEW -u PORTAL_ISR_VERSION_TEST node scripts/run-isr-tests.mjs "$spec"
+done
+for spec in tests/isr-event.spec.ts tests/isr-freshness.spec.ts tests/isr-home.spec.ts tests/isr-negative.spec.ts tests/isr-organization.spec.ts; do
+  PORTAL_PREVIEW=worker env -u PORTAL_ISR_VERSION_TEST node scripts/run-isr-tests.mjs "$spec"
+done
+PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'
+```
+
+Expect every applicable test to pass; the separately selected version test must pass 1/1. It requires fresh `HIT` responses with identical original HTML and zero additional page work in replacement and restart previews, then a different build ID, expected organization content, and one load/render for the new build. Its new-build operation necessarily builds again. The test is local and does not prove remote persistence or version skew.
+
+Finally, from the **isolated checkout root**, run the packaging dry-run. It builds its own package, so it is a separate necessary build:
+
+```sh
+cd "$CHECKOUT"
+pnpm deploy:dry-run 2>&1 | tee /tmp/civil-isr-dry-run.log
+```
+
+Expect successful package validation with `ASSETS`, `IMAGES`, and `VINEXT_KV_CACHE` bindings and assets included, without upload or provisioning. Report any difference or missing binding rather than assuming success.
+
+Return only: Node/pnpm versions; install result, both lockfile hashes and any store option; pass/fail and test counts for typecheck, vinext check, Vitest, both ordinary Playwright runs, each ISR spec/runtime, the separate replacement test, and dry-run; the eight artifact JSON lines; and dry-run asset/package and binding summary. For any failure, include the failing command and relevant error excerpt. All these checks remain **pending**, and T034–T037 stay unchecked until the reported evidence is assessed. Local success does not close the remote publication safety gate or manual assistive-technology testing.
