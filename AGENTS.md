@@ -4,6 +4,12 @@ Read and comply with `.specify/memory/constitution.md`.
 
 Follow applicable architecture decisions in `docs/adr/` and directory-specific `AGENTS.md` instructions.
 
+## Delivery requirements
+
+- Release-relevant application changes MUST include an appropriate Changeset.
+- Developer documentation MUST be updated in the same change when implementation, architecture, configuration, or operational behavior changes.
+- Documentation-only and test-only changes do not require a Changeset unless they affect a versioned package's delivered behavior.
+
 Keep implementation and verification proportionate to the actual product requirements. Prefer maintainable, idiomatic solutions over speculative optimization and unnecessary abstractions.
 
 ## Verification and resource efficiency
