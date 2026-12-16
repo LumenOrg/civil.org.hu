@@ -1,1 +1,4 @@
-{"extends":"@docusaurus/tsconfig","include":["**/*.ts","**/*.tsx"]}
+{
+  "extends": "@docusaurus/tsconfig",
+  "include": ["**/*.ts", "**/*.tsx"]
+}

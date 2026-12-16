@@ -4,7 +4,9 @@ Follow the existing TypeScript conventions and use Carbon components and accessi
 
 ## Source example
 
-The following real domain source is imported directly, so the example evolves with the code:
+Use the [Docusaurus Markdown imports](https://docusaurus.io/docs/markdown-features/react#importing-markdown) pattern to render a selected canonical Markdown file in place. `decision.mdx` imports the existing ADR, so the repository remains its source of truth.
+
+For source examples, the [raw-loader integration](https://docusaurus.io/docs/markdown-features/react#importing-code-files) imports a selected file as text. The example below follows the existing pattern in this guide: it reads the portal's real domain source directly, so it evolves with the code. Keep imports deliberate and narrow; do not copy source content into the guide.
 
 import CodeBlock from '@theme/CodeBlock';
 import source from '!!raw-loader!../../portal/src/domain/timeZone.ts';
