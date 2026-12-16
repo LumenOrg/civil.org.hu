@@ -4,7 +4,7 @@
 
 | Stage | Input and purpose | Output and human review |
 | --- | --- | --- |
-| Constitution | Project principles and constraints | The existing [constitution](https://github.com/LumenOrg/civil.org.hu/blob/master/.specify/memory/constitution.md) governs all stages. Amendments follow its approval process. |
+| Constitution | Project principles and constraints | The existing `.specify/memory/constitution.md` governs all stages. Amendments follow its approval process. |
 | Specify | Human product intent and scope | A feature spec describes behavior and acceptance criteria. Review outcomes, boundaries, and missing requirements. |
 | Clarify, when needed | Ambiguities in the spec | Resolve consequential questions with the responsible person; update the spec rather than silently guessing. |
 | Plan | Reviewed spec, existing architecture, and constraints | A technical plan records approach, tradeoffs, and open decisions. Review it before implementation. |
@@ -16,4 +16,4 @@ In this project a capability gate tests a prerequisite before dependent work beg
 
 If implementation exposes a flawed assumption or architectural obstacle, stop the workaround loop. Explain the evidence and options, obtain the appropriate decision, and revise the existing spec or plan and affected tasks. Preserve their history and existing decisions; do not regenerate them casually.
 
-For an actual example, read the ISR [spec](https://github.com/LumenOrg/civil.org.hu/blob/master/specs/007-static-first-isr-cache/spec.md), [plan](https://github.com/LumenOrg/civil.org.hu/blob/master/specs/007-static-first-isr-cache/plan.md), [tasks](https://github.com/LumenOrg/civil.org.hu/blob/master/specs/007-static-first-isr-cache/tasks.md), [capability record](https://github.com/LumenOrg/civil.org.hu/blob/master/specs/007-static-first-isr-cache/capability-record.md), and [verification](https://github.com/LumenOrg/civil.org.hu/blob/master/specs/007-static-first-isr-cache/verification.md).
+For an actual example, read the ISR `specs/007-static-first-isr-cache/spec.md`, `specs/007-static-first-isr-cache/plan.md`, `specs/007-static-first-isr-cache/tasks.md`, `specs/007-static-first-isr-cache/capability-record.md`, and `specs/007-static-first-isr-cache/verification.md`.
