@@ -14,7 +14,7 @@ He framed it as an amusing approach for throwaway weekend projects. Today people
 
 > The distinction between vibe coding and AI-assisted engineering is not how much code AI writes, but how much engineering responsibility humans retain.
 
-**Specification-driven development** is one methodology within AI-assisted engineering: a human-reviewed specification guides planning, implementation, and acceptance. A formal spec is not necessary for every change.
+**Specification-driven development** uses a human-reviewed specification to guide planning, implementation, and acceptance. It can be practiced with or without AI; when used with AI, it is one methodology within AI-assisted engineering. A formal spec is not necessary for every change.
 
 | Concern | Exploratory vibe coding | AI-assisted engineering |
 | --- | --- | --- |
@@ -25,5 +25,5 @@ He framed it as an amusing approach for throwaway weekend projects. Today people
 Vibe coding is useful for experiments, disposable prototypes, and learning. Before an exploratory result becomes maintained product code, validate its requirements, design, security, accessibility, behavior, and maintainability as appropriate. A convincing demo is a starting point, not acceptance evidence.
 
 :::info Canonical rules
-The [constitution](https://github.com/LumenOrg/civil.org.hu/blob/master/.specify/memory/constitution.md), [root AGENTS.md](https://github.com/LumenOrg/civil.org.hu/blob/master/AGENTS.md), applicable directory instructions, and [ADRs](https://github.com/LumenOrg/civil.org.hu/tree/master/docs/adr) govern the work. This guide explains their application and does not replace them. Repository links may require access to the project.
+The `.specify/memory/constitution.md`, `AGENTS.md`, applicable directory instructions, and `docs/adr` govern the work. This guide explains their application and does not replace them. See the [architecture guide](./architecture.md) for a rendered historical decision; paths refer to the repository root.
 :::
