@@ -95,7 +95,7 @@ The artifact test follows native route and `_app` build-manifest chunks, or vine
 | `/e/[slug]` | 519,905 / 160,795 (519,804 / 160,246) | 389,346 / 124,703 (389,285 / 124,314) | 587 (587) |
 | `/search` | 530,854 / 164,315 (530,854 / 163,788) | 500,119 / 156,944 (500,119 / 156,460) | 29 (29) |
 
-The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. Complete browser suites, fresh dual-runtime builds, and deployment packaging remain later gates. The retained-storage test now stages a 3600-second positive organization interval for the separately selected version/restart scenario, avoiding expiry during preview startup. Its revised multi-process/rebuild run is **not yet verified**; the earlier V3 result above used the two-second interval. From `apps/portal`, with installed dependencies and free ports 4173–4175, run `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`; expect 1/1 passing, zero replacement/restart page work, and 1/1 load/render under the new build ID. No remote resource is needed.
+The targeted tests cover HTTP status, metadata, initial HTML, automated axe checks, keyboard/focus and 320px layout. Manual assistive-technology testing and formal accessibility conformance remain unverified. Complete browser suites, fresh dual-runtime builds, and deployment packaging remain later gates. The retained-storage test now stages a 3600-second positive organization interval for the separately selected version/restart scenario, avoiding expiry during preview startup. At V4 its revised multi-process/rebuild run was not yet verified; the earlier V3 result above used the two-second interval. The final run below verifies the revised scenario. From `apps/portal`, with installed dependencies and free ports 4173–4175, run `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`; expect 1/1 passing, zero replacement/restart page work, and 1/1 load/render under the new build ID. No remote resource is needed.
 
 ## V5 — operational evidence and remote verification boundary (T031–T033)
 
@@ -123,7 +123,7 @@ The revised 3600-second retained-storage/replacement-preview scenario documented
 PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'
 ```
 
-Expected result is 1/1 passing, zero additional page loads/renders on the retained-storage replacement and restart previews, then 1/1 load/render under the changed build ID. No result is claimed until the maintainer runs it and reports the output. This check is local and does not close remote persistence or version-skew questions.
+Expected result is 1/1 passing, zero additional page loads/renders on the retained-storage replacement and restart previews, then 1/1 load/render under the changed build ID. The agent-executed result is recorded in the final verification section below. This check is local and does not close remote persistence or version-skew questions.
 
 ### Later authorized remote protocol
 
@@ -139,7 +139,7 @@ In that isolated environment, record the deployed build/version, request region/
 
 **Production publication remains BLOCKED** until an upstream-supported mechanism demonstrates targeted positive and negative cache removal or refresh for the dependency graph, bounded stale visibility for unpublish/delete/suspend, cross-region propagation adequate to that bound, and retry/reconciliation after failed invalidation. The local `res.revalidate()` result, periodic fixture regeneration, successful builds, and this proposed protocol do not satisfy that gate. This is a future authorized verification plan, not evidence that remote behavior has passed.
 
-## T034–T037 maintainer verification handoff — pending
+## T034–T037 original verification handoff
 
 Run the following sequentially; stop at the first failure and report it. These commands exercise the current tracked working-tree changes in an isolated clone without cleaning the active tree. They do not execute T038 or authorize deployment. Prerequisites: Node.js compatible with the lockfile (the previous baseline used Node 24), pnpm 12.16.1, Git, network or a populated pnpm store, Playwright Chromium and its OS dependencies, free localhost ports 4173–4175, and sufficient temporary disk space. Install Chromium with `pnpm --filter @civilportal/portal exec playwright install chromium` after installation if needed. No Cloudflare account or remote resources are required. Allow local preview processes to bind localhost.
 
@@ -203,4 +203,40 @@ pnpm deploy:dry-run 2>&1 | tee /tmp/civil-isr-dry-run.log
 
 Expect successful package validation with `ASSETS`, `IMAGES`, and `VINEXT_KV_CACHE` bindings and assets included, without upload or provisioning. Report any difference or missing binding rather than assuming success.
 
-Return only: Node/pnpm versions; install result, both lockfile hashes and any store option; pass/fail and test counts for typecheck, vinext check, Vitest, both ordinary Playwright runs, each ISR spec/runtime, the separate replacement test, and dry-run; the eight artifact JSON lines; and dry-run asset/package and binding summary. For any failure, include the failing command and relevant error excerpt. All these checks remain **pending**, and T034–T037 stay unchecked until the reported evidence is assessed. Local success does not close the remote publication safety gate or manual assistive-technology testing.
+Return only: Node/pnpm versions; install result, both lockfile hashes and any store option; pass/fail and test counts for typecheck, vinext check, Vitest, both ordinary Playwright runs, each ISR spec/runtime, the separate replacement test, and dry-run; the eight artifact JSON lines; and dry-run asset/package and binding summary. For any failure, include the failing command and relevant error excerpt. The completed run and its assessment are recorded below; this historical handoff describes the original patch-based procedure. Local success does not close the remote publication safety gate or manual assistive-technology testing.
+
+
+## T034–T037 final local verification — 2026-12-16
+
+Agent-executed at detached commit `ba4b19762c3b7af39cace7f82c05212bb93f8c2c` in `/private/tmp/civil-isr-final-ba4b197`, as authorized. The active tree was clean at setup. `git worktree add --detach /private/tmp/civil-isr-final-ba4b197 ba4b19762c3b7af39cace7f82c05212bb93f8c2c` replaced the original patch/clone steps. Git metadata, pnpm store/registry access and localhost servers required sandbox escalation. Node `v24.19.0`, pnpm `12.16.1`; `pnpm install --frozen-lockfile` passed using the existing store, without an import override. Before and after SHA-256 for `pnpm-lock.yaml`: `088e07364fbfeaeedf3a4d794847c71cefb4070a45fefcf022568c00a6c5e050`; `git diff --exit-code -- pnpm-lock.yaml` passed.
+
+From the isolated root, the following passed; each ordinary Playwright command built its own production runtime:
+
+```sh
+pnpm --filter @civilportal/portal typecheck
+pnpm --filter @civilportal/portal exec vinext check
+pnpm --filter @civilportal/portal test
+pnpm --filter @civilportal/portal test:e2e
+PORTAL_PREVIEW=worker pnpm --filter @civilportal/portal test:e2e
+```
+
+Typecheck passed; vinext reported 8 supported, 0 partial, 0 issues; Vitest **56/56** across 16 files; Playwright **47/47 native and 47/47 workerd**, compared with the pre-ISR 50/43/43 baseline. The production builds and artifact tests passed. Profile graphs and sampled props excluded complete fixture catalogs; initial HTML, metadata, navigation data, assets, browser errors and public interactions are covered by the suites and dedicated tests. The native Webpack build emitted upstream Carbon/Sass deprecation warnings.
+
+From the isolated `apps/portal`, each spec was run separately with `env -u PORTAL_PREVIEW -u PORTAL_ISR_VERSION_TEST node scripts/run-isr-tests.mjs tests/isr-<name>.spec.ts`, then with `PORTAL_PREVIEW=worker env -u PORTAL_ISR_VERSION_TEST node scripts/run-isr-tests.mjs tests/isr-<name>.spec.ts`, substituting `event`, `freshness`, `home`, `negative`, and `organization`. Results in that order: **1/1, 2/2, 1/1, 1/1, 1/1** for each runtime; the separately selected organization version case was skipped in both ordinary organization runs. `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'` passed **1/1**, including fresh HIT/zero page work across replacement and restart and a fresh generation under a changed build ID. Negative retry measured 2250 ms native and 2248 ms workerd with the test-only two-second interval.
+
+The first native homepage test failed on full HTML equality because regenerated Next.js HTML adds the internal `isExperimentalCompile: false` flag to `__NEXT_DATA__`; all other HTML was identical. The test now normalizes only that flag and retains full remaining HTML equality and load/render assertions. The corrected test was copied into the isolated worktree and passed in both runtimes. All other tests ran against the detached commit; no production code changed.
+
+Artifact measurements (bytes, initial JS raw / gzip / serialized props), produced by the two production suites:
+
+| Route | Native | Worker |
+|---|---:|---:|
+| `/` | 524672 / 162081 / 3328 | 478718 / 150551 / 3328 |
+| `/o/kisteleki-kertbarat-kor` | 517761 / 160006 / 1048 | 388608 / 124422 / 1048 |
+| `/e/kozossegi-kertnap` | 519905 / 160796 / 587 | 389346 / 124703 / 587 |
+| `/search` | 530854 / 164316 / 29 | 500119 / 156944 / 29 |
+
+Against the V4 table above, native gzip is one byte larger for each route; all other numbers match. Against the pre-ISR baseline linked above, props are unchanged, raw JS changes are at most 101 bytes per route, and gzip changes are 390–573 bytes; search raw JS is unchanged. These are build/tooling-dependent samples, not fixed budgets. No complete fixture catalog appeared in a profile graph.
+
+Finally, `pnpm deploy:dry-run` from the isolated root passed, building its own package and reading **41 assets**, with **1397.39 KiB / 493.16 KiB gzip** upload estimate and `VINEXT_KV_CACHE` (KV Namespace), `IMAGES` (Images), and `ASSETS` (Assets) bindings. It exited at `--dry-run`; no upload or resource provisioning occurred.
+
+These are local results. Manual assistive-technology testing, deployed persistence, regional behavior, version skew, operational cost, and production publication safety remain open. The publication gate above is unchanged; T040's readiness audit has not been performed.

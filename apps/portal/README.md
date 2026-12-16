@@ -30,7 +30,26 @@ For the production Worker runtime, use `pnpm --filter @civilportal/portal build:
 
 Search fixtures live in `src/catalog/`; they are invented examples. A stable fixture reference timestamp keeps organization and event dates aligned across server and browser builds. Rebuild when fixture content or dates change. Featured organization and event IDs plus manual news/grant examples live in `src/catalog/homeContent.ts`; `src/catalog/selectHomeContent.ts` resolves them against the validated fixture catalog. News/grant examples show source names without outbound links. There is no RSS feed or CMS. `src/search/` contains local filtering and approximate nearby distance logic. The predefined place list includes smaller cities and a Budapest district.
 
-Next.js Pages Router in `pages/` statically renders the home page and search shell with `getStaticProps`. Organization and event profiles use `getServerSideProps` to select and serialize only their public fixture data on every valid request. This per-request SSR is a known baseline characteristic for the upcoming static-first and ISR work. Unknown slugs return the shared static `pages/404.tsx` through `{ notFound: true }`. Unknown routes use that same 404 page. The home browse section links every fixture profile, including past events. Profiles and metadata work without JavaScript; query-specific results and Carbon search controls require it. Date-sensitive pages serialize a Budapest calendar-day snapshot for matching server and initial browser HTML; after hydration, event sections update at the next local midnight or when the page becomes active. A stale static snapshot can show old event grouping without JavaScript. The mock build is `noindex` and emits no sitemap or Event structured data for fictional entries. Absolute canonical metadata waits for a confirmed public site origin. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md) and [ADR-0009](../../docs/adr/0009-static-public-not-found.md).
+## Rendering and caching
+
+The public app uses the Next.js Pages Router and vinext's native KV-only adapter for the Cloudflare Worker. `cloudflare.config.ts` binds `VINEXT_KV_CACHE`, `ASSETS`, and `IMAGES`; asset routing exclusions remain in place. The fixture route policy is:
+
+| Route | Rendering and regeneration eligibility |
+|---|---|
+| `/` | Static/ISR homepage, 900 seconds |
+| `/search` | Static search shell, scoped to the build; criteria and nearby search run in the browser |
+| `/o/[slug]` | Blocking on-demand ISR, 3600 seconds |
+| `/e/[slug]` | Blocking on-demand ISR, 900 seconds |
+| Missing organization or event | Cached 404, retry eligible after 60 seconds |
+| Other unknown paths | Framework 404; the lightweight page may render per request |
+
+Intervals make entries eligible for regeneration; they do not bound stale visibility. The KV adapter scopes entries to a build ID; a new local build generated a fresh profile even with retained local storage. Entries may expire or be evicted, and old-version retention and rollback behavior need remote operational review. Search fixture data changes with a new build. Local KV survives a replacement preview when its state is retained; remote persistence, propagation, version skew, asset bypass, and operating cost remain unverified.
+
+Profiles and metadata work without JavaScript; query-specific results and Carbon controls require it. The home browse section links every fixture profile. Date-sensitive pages serialize a Budapest day snapshot and reconcile after hydration; without JavaScript a cached snapshot can show old grouping. The mock build is `noindex`, with no sitemap or Event structured data for fictional entries. See [ADR-0008](../../docs/adr/0008-calendar-day-snapshots.md), [ADR-0009](../../docs/adr/0009-static-public-not-found.md), and the [proposed cache ADR](../../docs/adr/0010-static-first-response-cache.md).
+
+For dedicated lifecycle checks, run one spec at a time from `apps/portal`, for example `node scripts/run-isr-tests.mjs tests/isr-freshness.spec.ts`; prefix `PORTAL_PREVIEW=worker` for local workerd. The runner builds an isolated instrumented copy. The retained-storage test is `PORTAL_PREVIEW=worker PORTAL_ISR_VERSION_TEST=1 node scripts/run-isr-tests.mjs tests/isr-organization.spec.ts --grep 'replacement preview'`. These commands need Chromium and free localhost preview ports. The [verification record](../../specs/007-static-first-isr-cache/verification.md) contains the full protocol and results.
+
+Production publication is blocked: periodic ISR and local invalidation do not prove timely removal of positive or negative entries and dependent pages across regions, or recovery after invalidation failure. A later authorized remote test must establish those properties, version behavior, storage retention, and costs before a publishing flow is safe.
 
 ## Versions and changes
 

@@ -28,6 +28,8 @@ test('homepage preserves hub content across cold, fresh, and regenerated respons
   }, { timeout: 15_000, intervals: [2_100, 300, 500] }).toEqual({ loads: initialCounts.loads + 1, renders: initialCounts.renders + 1 });
   const fresh = await request.get('/');
   expect(fresh.status()).toBe(200);
-  expect(await fresh.text()).toBe(html);
+  // Next.js adds this internal flag when regenerating its build-seeded page.
+  const normalizeFrameworkData = (value: string) => value.replace(',"isExperimentalCompile":false', '');
+  expect(normalizeFrameworkData(await fresh.text())).toBe(normalizeFrameworkData(html));
   expect(await counts(request)).toEqual({ loads: initialCounts.loads + 1, renders: initialCounts.renders + 1 });
 });
