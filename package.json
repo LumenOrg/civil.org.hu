@@ -8,7 +8,9 @@
     "test": "pnpm --filter @civilportal/portal test",
     "test:e2e": "pnpm --filter @civilportal/portal test:e2e",
     "deploy": "pnpm --filter @civilportal/portal deploy:vinext",
-    "deploy:dry-run": "pnpm --filter @civilportal/portal exec cf deploy --dry-run"
+    "deploy:dry-run": "pnpm --filter @civilportal/portal exec cf deploy --dry-run",
+    "docs:dev": "pnpm --filter @civilportal/docs start",
+    "docs:build": "pnpm --filter @civilportal/docs build"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
